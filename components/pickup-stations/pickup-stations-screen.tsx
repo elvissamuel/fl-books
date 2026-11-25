@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Bell, Loader2, Plus, Search } from "lucide-react";
-import { BooksPagination } from "@/components/books/books-pagination";
+import { Loader2, Plus, Search } from "lucide-react";
+import { NotificationBell } from "@/components/notifications/notification-bell";
+import { BooksPagination, resultsLabel } from "@/components/books/books-pagination";
 import { AddDeliveryOutletDialog } from "@/components/pickup-stations/add-delivery-outlet-dialog";
 import {
   DeliveryOutletsGrid,
@@ -19,6 +20,7 @@ import {
   PickupStationsTableSkeleton,
 } from "@/components/pickup-stations/pickup-stations-table";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toaster";
 import type {
   DeliveryOutletStatus,
   PrivateDeliveryOutlet,
@@ -120,6 +122,8 @@ export function PickupStationsScreen() {
   const stationRows = Array.isArray(stations.data?.data) ? stations.data.data : [];
   const outletRows = Array.isArray(outlets.data?.data) ? outlets.data.data : [];
   const totalPages = Math.max(activeQuery.data?.totalPage ?? 1, 1);
+  const pageSize = pickup ? pickupPageSize : outletPageSize;
+  const totalElements = activeQuery.data?.totalElements ?? 0;
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: pickupStationKeys.all });
@@ -165,22 +169,27 @@ export function PickupStationsScreen() {
 
   function removePickup(id: string, name: string) {
     if (!window.confirm(`Delete ${name}?`)) return;
-    setActionError("");
-    deletePickup.mutateAsync(id).then(() => refresh()).catch((error: unknown) => {
-      setActionError(error instanceof Error ? error.message : "Request failed.");
-    });
+    deletePickup
+      .mutateAsync(id)
+      .then((saved) => {
+        toast.success(saved.message || "Pickup location deleted.");
+        return refresh();
+      })
+      .catch((error: unknown) => {
+        toast.error(error instanceof Error ? error.message : "Request failed.");
+      });
   }
 
   async function confirmOutletDelete() {
     if (!pendingOutletDelete) return;
-    setActionError("");
     try {
-      await deleteOutlet.mutateAsync(pendingOutletDelete.id);
+      const saved = await deleteOutlet.mutateAsync(pendingOutletDelete.id);
+      toast.success(saved.message || "Delivery outlet deleted.");
       if (outletRows.length === 1 && page > 1) setPage(page - 1);
       setPendingOutletDelete(null);
       await refresh();
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : "Request failed.");
+      toast.error(error instanceof Error ? error.message : "Request failed.");
       setPendingOutletDelete(null);
     }
   }
@@ -201,15 +210,7 @@ export function PickupStationsScreen() {
             <Plus className="size-4" />
             Add new location
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="size-9 rounded-full border-neutral-200 bg-white text-neutral-600 shadow-none"
-            aria-label="Notifications"
-          >
-            <Bell className="size-4" strokeWidth={1.75} />
-          </Button>
+          <NotificationBell />
         </div>
       </header>
 
@@ -378,9 +379,7 @@ export function PickupStationsScreen() {
 
       {activeQuery.data ? (
         <div className="mt-4 flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-neutral-500">
-            Page {page} of {totalPages}
-          </p>
+          <p className="text-sm text-neutral-500">{resultsLabel(page, pageSize, totalElements)}</p>
           <BooksPagination page={page} totalPages={totalPages} onPageChange={setPage} />
         </div>
       ) : null}

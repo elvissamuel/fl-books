@@ -4,15 +4,7 @@ import { useEffect, useId, useRef } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export function TestimonyAddedDialog({
-  onDone,
-  title = "Testimony Added Successfully",
-  description = "You have successfully added a testimony.",
-}: {
-  onDone: () => void;
-  title?: string;
-  description?: string;
-}) {
+export function CategoryAddedDialog({ onDone }: { onDone: () => void }) {
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef<HTMLElement>(null);
@@ -32,7 +24,7 @@ export function TestimonyAddedDialog({
     <div className="fixed inset-y-0 right-0 left-0 z-50 flex items-center justify-center px-4 md:left-[232px]">
       <button
         type="button"
-        className="absolute inset-0 cursor-default bg-black/20 motion-safe:animate-[book-scrim-in_320ms_ease-out_both]"
+        className="absolute inset-0 cursor-default bg-black/20"
         aria-label="Close success message"
         onClick={onDone}
       />
@@ -43,16 +35,16 @@ export function TestimonyAddedDialog({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         tabIndex={-1}
-        className="relative w-full max-w-[360px] rounded-2xl bg-white px-7 pt-8 pb-7 text-center shadow-[0_18px_50px_rgba(17,24,22,0.18)] outline-none motion-safe:animate-[book-success-in_420ms_cubic-bezier(0.16,1,0.3,1)_both]"
+        className="relative w-full max-w-[360px] rounded-2xl bg-white px-7 pt-8 pb-7 text-center shadow-[0_18px_50px_rgba(17,24,22,0.18)] outline-none"
       >
         <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-[#22c55e]">
           <Check className="size-7 text-white" strokeWidth={2.75} />
         </div>
         <h2 id={titleId} className="mt-5 text-[17px] font-bold tracking-tight text-neutral-950">
-          {title}
+          Category added successfully!
         </h2>
-        <p id={descriptionId} className="mx-auto mt-2 max-w-[210px] text-sm leading-5 text-[#8d97ab]">
-          {description}
+        <p id={descriptionId} className="mx-auto mt-2 max-w-[280px] text-sm leading-5 text-[#8d97ab]">
+          The category is ready to use when you add a book.
         </p>
         <Button
           type="button"

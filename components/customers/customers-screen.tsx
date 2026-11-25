@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Bell, Search } from "lucide-react";
-import { BooksPagination } from "@/components/books/books-pagination";
+import { Search } from "lucide-react";
+import { NotificationBell } from "@/components/notifications/notification-bell";
+import { toast } from "@/components/ui/toaster";
+import { BooksPagination, resultsLabel } from "@/components/books/books-pagination";
 import { CustomerStatusDialog } from "@/components/customers/customer-status-dialog";
 import { CustomerViewPanel } from "@/components/customers/customer-view-panel";
 import { CustomersTable, CustomersTableSkeleton } from "@/components/customers/customers-table";
-import { Button } from "@/components/ui/button";
 import type { AdminCustomer } from "@/core/customers/admin-api";
 import type { CustomerListFilter } from "@/core/customers/types";
 import { customersKeys } from "@/features/customers/query-keys";
@@ -43,7 +44,6 @@ export function CustomersScreen() {
   const [page, setPage] = useState(1);
   const [viewingId, setViewingId] = useState<string | null>(null);
   const [statusChange, setStatusChange] = useState<StatusChange | null>(null);
-  const [actionError, setActionError] = useState("");
   const activateCustomer = useActivateAdminCustomer();
   const deactivateCustomer = useDeactivateAdminCustomer();
   const customers = useFilteredAdminCustomers({
@@ -57,7 +57,6 @@ export function CustomersScreen() {
   const rows = Array.isArray(customers.data?.data) ? customers.data.data : [];
   const totalElements = customers.data?.totalElements ?? 0;
   const totalPages = Math.max(customers.data?.totalPage ?? 1, 1);
-  const showPagination = totalElements >= 10;
 
   function updateSearch(value: string) {
     setSearch(value);
@@ -73,15 +72,7 @@ export function CustomersScreen() {
     <div className="px-5 pt-5 pb-8">
       <header className="mb-4 flex items-center justify-between gap-4">
         <h1 className="text-xl font-semibold tracking-tight text-neutral-950">Customer</h1>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          className="size-9 rounded-full border-neutral-200 bg-white text-neutral-600 shadow-none"
-          aria-label="Notifications"
-        >
-          <Bell className="size-4" strokeWidth={1.75} />
-        </Button>
+        <NotificationBell />
       </header>
 
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -121,7 +112,6 @@ export function CustomersScreen() {
       {customers.error instanceof Error ? (
         <p className="mb-3 text-sm text-danger">{customers.error.message}</p>
       ) : null}
-      {actionError ? <p className="mb-3 text-sm text-danger">{actionError}</p> : null}
       {customers.isLoading ? (
         <CustomersTableSkeleton />
       ) : (
@@ -132,11 +122,9 @@ export function CustomersScreen() {
           onDeactivate={(customer) => setStatusChange({ customer, action: "deactivate" })}
         />
       )}
-      {showPagination ? (
+      {customers.data ? (
         <div className="mt-4 flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-neutral-500">
-            Page {page} of {totalPages}
-          </p>
+          <p className="text-sm text-neutral-500">{resultsLabel(page, pageSize, totalElements)}</p>
           <BooksPagination page={page} totalPages={totalPages} onPageChange={setPage} />
         </div>
       ) : null}
@@ -151,19 +139,19 @@ export function CustomersScreen() {
           onClose={() => setStatusChange(null)}
           onConfirm={() => {
             const change = statusChange;
-            setActionError("");
-            const task =
-              change.action === "activate"
-                ? activateCustomer.mutateAsync(change.customer.customerId)
-                : deactivateCustomer.mutateAsync(change.customer.customerId);
+            const activating = change.action === "activate";
+            const task = activating
+              ? activateCustomer.mutateAsync(change.customer.customerId)
+              : deactivateCustomer.mutateAsync(change.customer.customerId);
             task
-              .then(() => {
+              .then((saved) => {
+                toast.success(saved.message || (activating ? "Customer activated." : "Customer deactivated."));
                 setStatusChange(null);
                 return queryClient.invalidateQueries({ queryKey: customersKeys.all });
               })
               .catch((error: unknown) => {
                 setStatusChange(null);
-                setActionError(error instanceof Error ? error.message : "Request failed.");
+                toast.error(error instanceof Error ? error.message : "Request failed.");
               });
           }}
         />

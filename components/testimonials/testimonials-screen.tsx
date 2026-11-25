@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Bell, Loader2, Plus } from "lucide-react";
-import { BooksPagination } from "@/components/books/books-pagination";
+import { Loader2, Plus } from "lucide-react";
+import { NotificationBell } from "@/components/notifications/notification-bell";
+import { BooksPagination, resultsLabel } from "@/components/books/books-pagination";
 import { AddTestimonyPanel } from "@/components/testimonials/add-testimony-panel";
 import { TestimonialsTable, TestimonialsTableSkeleton } from "@/components/testimonials/testimonials-table";
-import { TestimonyAddedDialog } from "@/components/testimonials/testimony-added-dialog";
 import { TestimonyDeleteDialog } from "@/components/testimonials/testimony-delete-dialog";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toaster";
 import type { PrivateTestimonial } from "@/core/testimonials/private-api";
 import { testimonialKeys } from "@/features/testimonials/query-keys";
 import {
@@ -19,15 +20,13 @@ import {
 
 const pageSize = 7;
 
-export function TestimonialsScreen() {
+export function TestimonialsScreen({ embedded = false }: { embedded?: boolean }) {
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [panel, setPanel] = useState<
     { mode: "create" } | { mode: "edit"; testimonial: PrivateTestimonial } | null
   >(null);
   const [editRequestId, setEditRequestId] = useState("");
-  const [added, setAdded] = useState(false);
-  const [deleted, setDeleted] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<PrivateTestimonial | null>(null);
   const [actionError, setActionError] = useState("");
   const testimonials = usePrivateTestimonials({ page, size: pageSize });
@@ -61,23 +60,24 @@ export function TestimonialsScreen() {
 
   async function confirmDelete() {
     if (!pendingDelete) return;
-    setActionError("");
     try {
-      await deleteTestimonial.mutateAsync(pendingDelete.id);
+      const saved = await deleteTestimonial.mutateAsync(pendingDelete.id);
+      toast.success(saved.message || "Testimony deleted.");
       if (rows.length === 1 && page > 1) setPage(page - 1);
       setPendingDelete(null);
       await refresh();
-      setDeleted(true);
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : "Request failed.");
+      toast.error(error instanceof Error ? error.message : "Request failed.");
       setPendingDelete(null);
     }
   }
 
   return (
-    <div className="px-5 pt-5 pb-8">
-      <header className="mb-4 flex items-center justify-between gap-4">
-        <h1 className="text-xl font-semibold tracking-tight text-neutral-950">Testimonials</h1>
+    <div className={embedded ? undefined : "px-5 pt-5 pb-8"}>
+      <header className={embedded ? "mb-4 flex justify-end" : "mb-4 flex items-center justify-between gap-4"}>
+        {embedded ? null : (
+          <h1 className="text-xl font-semibold tracking-tight text-neutral-950">Testimonials</h1>
+        )}
         <div className="flex items-center gap-3">
           <Button
             type="button"
@@ -90,15 +90,7 @@ export function TestimonialsScreen() {
             <Plus className="size-4" />
             Add Testimony
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="size-9 rounded-full border-neutral-200 bg-white text-neutral-600 shadow-none"
-            aria-label="Notifications"
-          >
-            <Bell className="size-4" strokeWidth={1.75} />
-          </Button>
+          {embedded ? null : <NotificationBell />}
         </div>
       </header>
 
@@ -132,8 +124,8 @@ export function TestimonialsScreen() {
 
       {testimonials.data ? (
         <div className="mt-4 flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-neutral-500">
-            Page {page} of {totalPages}
+          <p className="text-sm text-neutral-500">
+            {resultsLabel(page, pageSize, testimonials.data.totalElements)}
           </p>
           <BooksPagination page={page} totalPages={totalPages} onPageChange={setPage} />
         </div>
@@ -146,9 +138,7 @@ export function TestimonialsScreen() {
           testimonial={panel.mode === "edit" ? panel.testimonial : undefined}
           onClose={closePanel}
           onSaved={() => {
-            const created = panel.mode === "create";
             closePanel();
-            if (created) setAdded(true);
             void refresh();
           }}
         />
@@ -161,14 +151,6 @@ export function TestimonialsScreen() {
             if (!deleteTestimonial.isPending) setPendingDelete(null);
           }}
           onConfirm={() => void confirmDelete()}
-        />
-      ) : null}
-      {added ? <TestimonyAddedDialog onDone={() => setAdded(false)} /> : null}
-      {deleted ? (
-        <TestimonyAddedDialog
-          title="Testimony Deleted Successfully"
-          description="You have successfully deleted a testimony."
-          onDone={() => setDeleted(false)}
         />
       ) : null}
     </div>
