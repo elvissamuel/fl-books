@@ -3,8 +3,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { StoreHeader } from "@/components/catalog/store-header";
+import { sectionPadding } from "@/components/landing/catalog-shared";
 import { LandingFooter } from "@/components/landing/landing-footer";
-import { ptSerif } from "@/lib/public-font";
+import { inter, ptSerif, spaceGrotesk } from "@/lib/public-font";
+
+const aboutPageFonts = `${inter.className} ${ptSerif.variable} ${spaceGrotesk.variable}`;
 
 export const metadata: Metadata = {
   title: "About Author",
@@ -16,9 +19,9 @@ const bio =
 export default function AboutPage() {
   return (
     <CartProvider>
-      <main className={`${ptSerif.className} bg-white`}>
-        <StoreHeader active="About Author" />
-        <section className="relative isolate h-[280px] overflow-hidden bg-[#101114] sm:h-[360px] lg:h-[420px]" aria-label="About Author">
+      <main className={`${aboutPageFonts} bg-white`}>
+        <StoreHeader active="About Author" sticky />
+        <section className="relative isolate h-[280px] overflow-hidden bg-[#101114] sm:h-[360px] lg:h-[450px]" aria-label="About Author">
           <img
             src="/animo-wheel-carousel-720p.gif"
             alt=""
@@ -26,7 +29,7 @@ export default function AboutPage() {
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
           <div className="absolute inset-0 bg-black/50" />
-          <h1 className="pointer-events-none absolute inset-x-0 top-1/2 z-10 -translate-y-1/2 px-4 text-center text-[40px] leading-none font-bold tracking-[0.08em] text-white uppercase drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] sm:text-[56px] lg:text-[72px]">
+          <h1 className="pointer-events-none absolute inset-x-0 top-1/2 z-10 -translate-y-1/2 px-4 text-center font-serif text-[48px] leading-[1.5] font-bold text-white sm:text-[72px] lg:text-[100px]">
             About Author
           </h1>
         </section>
@@ -36,13 +39,13 @@ export default function AboutPage() {
             <span className="absolute top-[34%] right-[-6%] size-[340px] rounded-full bg-[#f4f6f8]" />
             <span className="absolute bottom-[4%] left-[8%] size-[220px] rounded-full bg-[#e8ebef]" />
           </div>
-          <div className="relative mx-auto grid max-w-[1200px] items-center gap-10 px-6 py-16 sm:px-10 lg:grid-cols-[minmax(0,1fr)_540px] lg:gap-14 lg:py-20">
-            <div className="max-w-[600px]">
-              <h2 className="text-[40px] font-bold tracking-[-0.03em] text-[#1c1f24] sm:text-[52px]">
+          <div className={`relative grid gap-10 pt-16 lg:grid-cols-[minmax(0,612px)_minmax(0,629px)] lg:justify-between lg:gap-14 lg:pt-20 ${sectionPadding}`}>
+            <div className="max-w-[612px] lg:self-center lg:pb-20">
+              <h2 className="font-serif text-[34px] leading-[1.5] font-bold text-[#111111] sm:text-[42px]">
                 Femi Lazarus
               </h2>
-              <p className="mt-6 text-[17px] leading-8 text-[#8b919a] sm:text-[18px] sm:leading-9">{bio}</p>
-              <div className="mt-8 flex items-center gap-6 text-[#1c1f24]">
+              <p className="mt-4 text-[16px] leading-[1.5] text-[#111111] sm:text-[18px]">{bio}</p>
+              <div className="mt-8 flex items-center gap-6 text-[#111111]">
                 <SocialLink label="YouTube">
                   <path d="M10 9.2v5.6l4.8-2.8L10 9.2z" />
                   <rect x="3" y="6" width="18" height="12" rx="3" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -62,7 +65,8 @@ export default function AboutPage() {
               alt="Femi Lazarus"
               width={688}
               height={726}
-              className="relative z-10 mx-auto w-full max-w-[540px]"
+              sizes="(min-width: 1024px) 629px, 100vw"
+              className="relative z-10 mx-auto block w-full max-w-[629px] self-end"
             />
           </div>
         </section>
@@ -74,8 +78,8 @@ export default function AboutPage() {
 
 function SocialLink({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <a href={`#${label.toLowerCase()}`} aria-label={label} className="text-[#1c1f24] hover:text-brand">
-      <svg viewBox="0 0 24 24" className="size-7" aria-hidden="true" fill="currentColor">
+    <a href={`#${label.toLowerCase()}`} aria-label={label} className="text-[#111111] transition-colors duration-300 ease-out hover:text-brand">
+      <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true" fill="currentColor">
         {children}
       </svg>
     </a>

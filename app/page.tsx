@@ -8,14 +8,16 @@ import { NewReleases } from "@/components/landing/new-releases";
 import { ReaderStories } from "@/components/landing/reader-stories";
 import { ShopByCategory } from "@/components/landing/shop-by-category";
 import { WhyShop } from "@/components/landing/why-shop";
-import { ptSerif } from "@/lib/public-font";
+import { inter, ptSerif, spaceGrotesk } from "@/lib/public-font";
+
+const landingFonts = `${inter.className} ${ptSerif.variable} ${spaceGrotesk.variable}`;
 
 export const dynamic = "force-dynamic";
 
 export default function HomePage() {
   return (
     <CartProvider>
-      <main className={`${ptSerif.className} landing-page`} style={{ backgroundColor: catalogCanvas }}>
+      <main className={`${landingFonts} landing-page`} style={{ backgroundColor: catalogCanvas }}>
         <LandingHero />
         <ShopByCategory />
         <NewReleases />

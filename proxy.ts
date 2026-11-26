@@ -1,10 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import {
-  ADMIN_SESSION_COOKIE,
-  accessTokenExpired,
-  adminSessionCookieBase,
-  decryptAdminSession,
-} from "@/infrastructure/auth/session-token";
+import { accessTokenExpired } from "@/infrastructure/auth/session-token";
+import { decryptAdminSession } from "@/infrastructure/auth/session-token";
+import { ADMIN_SESSION_COOKIE } from "@/infrastructure/auth/session-token";
+import { adminSessionCookieBase } from "@/infrastructure/auth/session-token";
 
 function isAdminPath(pathname: string) {
   return pathname === "/admin" || pathname.startsWith("/admin/");
@@ -32,11 +30,16 @@ export async function proxy(request: NextRequest) {
   const isLoginRoute = pathname === "/admin/login";
 
   if (!isLoginRoute && !signedIn) {
-    if (request.headers.has("next-action")) {
+    const isServerActionRequest =
+      request.method === "POST" && request.headers.has("next-action");
+
+    if (isServerActionRequest) {
       return NextResponse.next();
     }
 
-    const response = NextResponse.redirect(new URL("/admin/login", request.nextUrl));
+    const response = NextResponse.redirect(
+      new URL("/admin/login", request.nextUrl),
+    );
     return token ? clearSessionCookie(response) : response;
   }
 

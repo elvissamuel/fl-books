@@ -1,7 +1,8 @@
 import { RevealSection } from "@/components/landing/reveal-section";
-import { SectionHeading } from "@/components/landing/catalog-shared";
+import { landingCard, SectionHeading, sectionPadding } from "@/components/landing/catalog-shared";
 import type { BookCategory } from "@/core/book-categories/category";
 import { publicBookCategoriesApi } from "@/infrastructure/book-categories/http-public-book-categories-api";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const categoryVideos = [
   "/animo-ticker-loop-720p.gif",
@@ -28,7 +29,7 @@ export async function ShopByCategory() {
   return (
     <RevealSection
       id="collection"
-      className="scroll-mt-8 px-6 pt-12 pb-4 sm:px-10 lg:px-14"
+      className={`scroll-mt-[100px] pt-20 ${sectionPadding}`}
       aria-labelledby="shop-by-category"
     >
       <div className="w-full">
@@ -38,27 +39,27 @@ export async function ShopByCategory() {
           subtitle="Whether you're seeking breakthrough, healing, wisdom, or direction"
           href="/books"
         />
-        {categories.error ? <p className="mb-4 text-sm text-danger">{categories.error}</p> : null}
+        <AnimatedMessage message={categories.error} className="mb-4 text-sm text-danger" />
         {!categories.error && categories.items.length === 0 ? (
           <p className="text-sm text-[#8d939c]">No categories to show yet.</p>
         ) : null}
         <div
           id="categories"
-          className="landing-stagger mr-auto grid w-full max-w-[1000px] gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          className="landing-stagger grid w-full gap-6 sm:grid-cols-2 lg:grid-cols-4"
         >
           {categories.items.map((category, index) => (
             <a
               key={category.id}
               href={`/books?categoryId=${encodeURIComponent(category.id)}`}
-              className="group relative flex h-[200px] items-center justify-center overflow-hidden rounded-[18px] bg-[#14171a] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(20,24,40,0.16)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:h-[220px]"
+              className={`group relative flex h-[200px] items-center justify-center overflow-hidden bg-[#14171a] transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${landingCard}`}
             >
               <img
                 src={categoryVideos[index % categoryVideos.length]}
                 alt=""
                 className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
-              <div className="absolute inset-0 bg-black/55 transition-colors duration-300 ease-out group-hover:bg-black/40" />
-              <h3 className="relative z-10 line-clamp-3 px-4 text-center text-[22px] leading-[1.2] font-semibold text-white">
+              <div className="absolute inset-0 bg-black/40 transition-colors duration-300 ease-out group-hover:bg-black/30" />
+              <h3 className="relative z-10 line-clamp-3 px-[34px] text-center font-serif text-[22px] leading-[1.5] font-bold text-white sm:text-[24px]">
                 {category.name}
               </h3>
             </a>

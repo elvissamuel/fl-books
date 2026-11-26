@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { formatNotificationTime, notificationTypeLabel } from "@/components/notifications/format";
 import { Button } from "@/components/ui/button";
 import { useMarkPrivateNotificationRead, usePrivateNotification } from "@/features/notifications/use-notifications";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 export function NotificationDetailDialog({ id, onClose }: { id: string; onClose: () => void }) {
   const titleId = useId();
@@ -72,9 +73,7 @@ export function NotificationDetailDialog({ id, onClose }: { id: string; onClose:
             <div className="h-10 animate-pulse rounded-xl bg-neutral-100" />
           </div>
         ) : null}
-        {notification.error instanceof Error ? (
-          <p className="text-sm text-danger">{notification.error.message}</p>
-        ) : null}
+        <AnimatedMessage message={notification.error?.message} className="text-sm text-danger" />
         {item ? (
           <div className="space-y-4">
             <p className="rounded-xl bg-[#f7faf8] px-4 py-3 text-sm leading-6 text-neutral-700">{item.message}</p>

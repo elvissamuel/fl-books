@@ -1,6 +1,7 @@
 "use client";
 
 import { Store, Truck } from "lucide-react";
+import { compactCardClassName, compactCardTitleClassName } from "@/components/dashboard/compact-card-styles";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { FulfillmentSlice } from "@/core/dashboard/types";
 
@@ -12,13 +13,11 @@ const tones = {
 
 export function FulfillmentCard({ slices }: { slices: FulfillmentSlice[] }) {
   return (
-    <Card className="gap-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] ring-neutral-200/80">
+    <Card size="sm" className={`${compactCardClassName} shadow-[0_1px_2px_rgba(16,24,40,0.04)] ring-neutral-200/80`}>
       <CardHeader>
-        <CardTitle className="text-[15px] font-semibold text-neutral-900">
-          Fulfillment
-        </CardTitle>
+        <CardTitle className={compactCardTitleClassName}>Fulfillment</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+      <CardContent className="flex flex-col gap-3">
         {slices.map((slice) => (
           <FulfillmentRow key={slice.id} slice={slice} />
         ))}
@@ -32,7 +31,7 @@ function FulfillmentRow({ slice }: { slice: FulfillmentSlice }) {
 
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between gap-3 text-[13px]">
+      <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
         <span className="flex items-center gap-2 text-neutral-700">
           <Icon className="size-4 text-neutral-500" strokeWidth={1.75} />
           {slice.label}

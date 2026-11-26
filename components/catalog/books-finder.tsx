@@ -50,19 +50,25 @@ export function BooksFinder({
         openCatalog(String(data.get("search") ?? ""), categoryId);
       }}
     >
-      <h2 className="text-[22px] font-semibold tracking-[-0.02em] text-[#1c1f24]">Find what you need</h2>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <h2 className="font-serif text-[26px] leading-[1.5] font-bold text-[#111111] sm:text-[32px]">Find what you need</h2>
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
         <label className="relative block">
           <span className="sr-only">Search books</span>
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#8d939c]" />
-          <input
+                    <input
             id="book-search"
             name="search"
             value={term}
             onChange={(event) => setTerm(event.target.value)}
             placeholder="Search here..."
-            className="h-11 w-full rounded-full border border-[#e6e8ee] bg-[#f7f8fb] py-0 pr-4 pl-10 text-[13.5px] text-[#1c1f24] outline-none placeholder:text-[#b0b6bf] focus:border-brand focus:bg-white sm:w-[280px]"
+            className="h-[62px] w-full rounded-full border border-[#ebebeb] bg-[#f5f6fa] py-0 pr-16 pl-6 text-[14px] text-[#1c1f24] outline-none placeholder:text-[#666666] focus:border-brand focus:bg-white sm:w-[450px]"
           />
+          <button
+            type="submit"
+            aria-label="Search books"
+            className="absolute top-1/2 right-1.5 inline-flex size-[50px] -translate-y-1/2 items-center justify-center rounded-full bg-brand text-white transition-colors duration-300 ease-out hover:bg-brand-hover"
+          >
+            <Search className="size-5" />
+          </button>
         </label>
         <div className="relative">
           <label className="sr-only" htmlFor="book-category">
@@ -72,7 +78,7 @@ export function BooksFinder({
             id="book-category"
             value={categoryId}
             onChange={(event) => openCatalog(term, event.target.value)}
-            className="h-11 w-full appearance-none rounded-full border border-[#e6e8ee] bg-white pr-9 pl-4 text-[13.5px] text-[#6d7480] outline-none focus:border-brand sm:w-[150px]"
+            className="h-[62px] w-full appearance-none rounded-full border border-[#ebebeb] bg-[#f5f6fa] pr-12 pl-6 text-[14px] text-[#666666] outline-none focus:border-brand sm:w-[200px]"
           >
             <option value="">Categories</option>
             {categories.map((category) => (
@@ -81,7 +87,7 @@ export function BooksFinder({
               </option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-[#8d939c]" />
+          <ChevronDown className="pointer-events-none absolute top-1/2 right-5 size-6 -translate-y-1/2 text-[#666666]" />
         </div>
       </div>
     </form>

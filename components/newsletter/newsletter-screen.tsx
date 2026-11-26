@@ -8,6 +8,7 @@ import { NewsletterTable, NewsletterTableSkeleton } from "@/components/newslette
 import { Button } from "@/components/ui/button";
 import { usePrivateNewsletter } from "@/features/newsletter/use-newsletter";
 import { exportPrivateNewsletter } from "@/infrastructure/newsletter/newsletter-actions";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const pageSize = 10;
 
@@ -74,10 +75,8 @@ export function NewsletterScreen({ embedded = false }: { embedded?: boolean }) {
         />
       </label>
 
-      {exportError ? <p className="mb-3 text-sm text-danger">{exportError}</p> : null}
-      {subscribers.error instanceof Error ? (
-        <p className="mb-3 text-sm text-danger">{subscribers.error.message}</p>
-      ) : null}
+      <AnimatedMessage message={exportError} className="mb-3 text-sm text-danger" />
+      <AnimatedMessage message={subscribers.error?.message} className="mb-3 text-sm text-danger" />
 
       {subscribers.isLoading ? (
         <NewsletterTableSkeleton rows={pageSize} />

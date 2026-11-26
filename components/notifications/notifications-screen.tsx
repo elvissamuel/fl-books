@@ -14,6 +14,7 @@ import {
   usePrivateNotifications,
 } from "@/features/notifications/use-notifications";
 import { cn } from "@/lib/utils";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const pageSize = 8;
 type ReadFilter = "all" | "unread" | "read";
@@ -148,10 +149,8 @@ export function NotificationsScreen() {
         </button>
       </div>
 
-      {actionError ? <p className="mb-3 text-sm text-danger">{actionError}</p> : null}
-      {notifications.error instanceof Error ? (
-        <p className="mb-3 text-sm text-danger">{notifications.error.message}</p>
-      ) : null}
+      <AnimatedMessage message={actionError} className="mb-3 text-sm text-danger" />
+      <AnimatedMessage message={notifications.error?.message} className="mb-3 text-sm text-danger" />
 
       {notifications.isLoading ? (
         <div className="space-y-3">

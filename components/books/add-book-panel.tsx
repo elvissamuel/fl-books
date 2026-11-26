@@ -18,6 +18,7 @@ import { useCreatePrivateBook, usePrivateBook, useUpdatePrivateBook } from "@/fe
 import { useUploadPrivateFile, useUploadPrivateFiles } from "@/features/files/use-files";
 import { usePrivatePickupLocations } from "@/features/pickup-stations/use-pickup-stations";
 import { cn } from "@/lib/utils";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const authorNames = ["Femi Lazarus"];
 
@@ -46,6 +47,15 @@ export function AddBookPanel({
   const updateBook = useUpdatePrivateBook();
   const categoryRows = Array.isArray(categories.data?.data) ? categories.data.data : [];
   const locationRows = Array.isArray(pickupLocations.data?.data) ? pickupLocations.data.data : [];
+  const unnamedLocationLabel = pickupLocations.isLoading ? "Loading location…" : "Unknown pickup location";
+  const namedAllocations = draft.allocations.map((allocation) => {
+    const location = locationRows.find((item) => item.id === allocation.id);
+    return {
+      ...allocation,
+      name: location?.locationName ?? (allocation.name || unnamedLocationLabel),
+      address: location?.fullAddress ?? allocation.address,
+    };
+  });
   const [uploadingCovers, setUploadingCovers] = useState(false);
   const frontCoverUrl = useRef("");
   const saving = createBook.isPending || updateBook.isPending;
@@ -68,24 +78,6 @@ export function AddBookPanel({
     frontCoverUrl.current = hostedCoverUrls(nextDraft.coverImageUrls)[0] ?? "";
     setDraft(nextDraft);
   }, [loadedBook.data]);
-
-  useEffect(() => {
-    const rows = Array.isArray(pickupLocations.data?.data) ? pickupLocations.data.data : [];
-    if (rows.length === 0) return;
-    setDraft((current) => {
-      let changed = false;
-      const allocations = current.allocations.map((allocation) => {
-        const location = rows.find((item) => item.id === allocation.id);
-        if (!location) return allocation;
-        if (allocation.name === location.locationName && allocation.address === location.fullAddress) {
-          return allocation;
-        }
-        changed = true;
-        return { ...allocation, name: location.locationName, address: location.fullAddress };
-      });
-      return changed ? { ...current, allocations } : current;
-    });
-  }, [pickupLocations.data]);
 
   function updateDraft<K extends keyof BookDraft>(field: K, value: BookDraft[K]) {
     setDraft((current) => ({ ...current, [field]: value }));
@@ -212,10 +204,8 @@ export function AddBookPanel({
           {mode === "edit" && loadedBook.isLoading ? (
             <p className="mt-3 text-sm text-neutral-500">Loading book…</p>
           ) : null}
-          {loadedBook.error instanceof Error ? (
-            <p className="mt-3 text-sm text-danger">{loadedBook.error.message}</p>
-          ) : null}
-          {formError ? <p className="mt-3 text-sm text-danger">{formError}</p> : null}
+          <AnimatedMessage message={loadedBook.error?.message} className="mt-3 text-sm text-danger" />
+          <AnimatedMessage message={formError} className="mt-3 text-sm text-danger" />
 
           <div className="mt-4 flex flex-col gap-3.5">
             <Field id="book-title" label="Book Title">
@@ -273,9 +263,7 @@ export function AddBookPanel({
                   </select>
                   <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-neutral-500" />
                 </div>
-                {categories.error instanceof Error ? (
-                  <p className="text-sm text-danger">{categories.error.message}</p>
-                ) : null}
+                <AnimatedMessage message={categories.error?.message} className="text-sm text-danger" />
               </Field>
               <Field id="stock-quantity" label="Stock quantity">
                 <input
@@ -381,7 +369,7 @@ export function AddBookPanel({
                 onCheckedChange={(checked) => updateDraft("inStorePickup", checked)}
               />
               <ToggleRow
-                title="Enable Delivery Dispatch"
+                title="Enable Delivery Outlet"
                 description="Enable shipping option for checkout option"
                 checked={draft.deliveryDispatch}
                 onCheckedChange={(checked) => updateDraft("deliveryDispatch", checked)}
@@ -392,19 +380,17 @@ export function AddBookPanel({
           <section className="mt-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="text-[15px] font-semibold text-neutral-950">
-                  Overall Inventory Limit & Location Allocations
-                </h3>
+                <h3 className="text-[15px] font-semibold text-neutral-950">Location Allocations</h3>
                 <p className="mt-0.5 text-[13px] text-neutral-400">
-                  Total copies across all pickup locations cannot exceed the overall inventory limit.
+                  Total copies across all pickup locations cannot exceed the stock quantity set above.
                 </p>
               </div>
-              <QuantityField
-                label="Overall inventory limit"
-                value={draft.inventoryLimit}
-                onChange={(value) => updateDraft("inventoryLimit", value)}
-                className="w-[108px]"
-              />
+              <div className="shrink-0 text-right">
+                <p className="text-[13px] text-neutral-500">Stock quantity</p>
+                <p className="text-lg font-semibold text-neutral-950 tabular-nums">
+                  {formatStockQuantity(draft.stockQuantity)}
+                </p>
+              </div>
             </div>
             <div className="mt-3 flex flex-col gap-3">
               <fieldset className="rounded-xl border border-neutral-200">
@@ -413,22 +399,20 @@ export function AddBookPanel({
                   {pickupLocations.isLoading ? (
                     <p className="py-2 text-sm text-neutral-500">Loading pickup locations…</p>
                   ) : null}
-                  {pickupLocations.error instanceof Error ? (
-                    <p className="py-2 text-sm text-danger">{pickupLocations.error.message}</p>
-                  ) : null}
+                  <AnimatedMessage message={pickupLocations.error?.message} className="py-2 text-sm text-danger" />
                   {!pickupLocations.isLoading && locationRows.length === 0 ? (
                     <p className="py-2 text-sm text-neutral-500">No pickup locations yet.</p>
                   ) : null}
                   {[
                     ...locationRows,
-                    ...draft.allocations
+                    ...namedAllocations
                       .filter(
                         (station) =>
                           station.id && !locationRows.some((location) => location.id === station.id),
                       )
                       .map((station) => ({
                         id: station.id,
-                        locationName: station.name || station.id,
+                        locationName: station.name,
                         fullAddress: station.address,
                       })),
                   ].map((location) => {
@@ -453,28 +437,30 @@ export function AddBookPanel({
                   })}
                 </div>
               </fieldset>
-              {draft.allocations.map((station) => (
-                <div
-                  key={station.id}
-                  className="flex items-center justify-between gap-4 rounded-xl border border-neutral-200 px-4 py-3"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-neutral-900">{station.name || station.id}</p>
-                    {station.address ? (
-                      <p className="mt-0.5 text-[13px] text-neutral-400">{station.address}</p>
-                    ) : null}
-                  </div>
-                  <div className="flex shrink-0 items-center gap-4">
-                    <QuantityField
-                      label={`${station.name || "Allocation"} quantity`}
-                      value={station.quantity}
-                      onChange={(value) => updateAllocation(station.id, { quantity: value })}
-                      className="w-[88px]"
-                    />
+              {namedAllocations.map((station) => (
+                <div key={station.id} className="flex items-center gap-4">
+                  <div className="flex min-w-0 flex-1 items-center justify-between gap-4 rounded-xl border border-neutral-200 px-4 py-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-neutral-900">{station.name}</p>
+                      {station.address ? (
+                        <p className="mt-0.5 text-[13px] text-neutral-400">{station.address}</p>
+                      ) : null}
+                    </div>
                     <Toggle
-                      label={station.name || "Allocation"}
+                      label={station.name}
                       checked={station.enabled}
                       onCheckedChange={(enabled) => updateAllocation(station.id, { enabled })}
+                    />
+                  </div>
+                  <div className="flex min-w-[160px] shrink-0 flex-col gap-1.5">
+                    <span aria-hidden="true" className="text-[13px] text-neutral-500">
+                      Copies at location
+                    </span>
+                    <QuantityField
+                      label={`Copies at ${station.name}`}
+                      value={station.quantity}
+                      onChange={(value) => updateAllocation(station.id, { quantity: value })}
+                      className="w-full"
                     />
                   </div>
                 </div>
@@ -504,6 +490,11 @@ function Field({
       {children}
     </div>
   );
+}
+
+function formatStockQuantity(value: string) {
+  const isWholeNumber = /^\d+$/.test(value.trim());
+  return isWholeNumber ? Number(value).toLocaleString("en-US") : "—";
 }
 
 function hostedCoverUrls(value: string) {
@@ -609,7 +600,7 @@ function BookCovers({
         placeholder="Upload a cover, or paste a hosted URL"
         className={cn(controlClass, "mb-4 h-10")}
       />
-      {uploadError ? <p className="mb-3 text-sm text-danger">{uploadError}</p> : null}
+      <AnimatedMessage message={uploadError} className="mb-3 text-sm text-danger" />
       <div className="flex flex-wrap items-center gap-8">
         <label className="flex h-[104px] w-[112px] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-neutral-200 text-neutral-400 hover:bg-neutral-50">
           {previewUrl ? (

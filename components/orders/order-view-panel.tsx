@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { OrderBookCover } from "@/components/orders/order-book-cover";
 import type { PrivateOrder } from "@/core/orders/private-api";
 import { usePrivateOrder } from "@/features/orders/use-orders";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 function formatMoney(amount: number | undefined, currencyCode: string | undefined) {
   const formatted = (amount ?? 0).toLocaleString("en-US");
@@ -99,9 +100,7 @@ export function OrderViewPanel({
           </h2>
 
           {order.isLoading ? <p className="text-sm text-neutral-500">Loading order…</p> : null}
-          {order.error instanceof Error ? (
-            <p className="text-sm text-danger">{order.error.message}</p>
-          ) : null}
+          <AnimatedMessage message={order.error?.message} className="text-sm text-danger" />
 
           {data ? (
             <>

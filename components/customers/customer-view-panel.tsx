@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import type { AdminCustomer } from "@/core/customers/admin-api";
 import { useAdminCustomer } from "@/features/customers/use-admin-customers";
 import { cn } from "@/lib/utils";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 function displayName(customer: AdminCustomer) {
   const name = [customer.firstName, customer.lastName].filter(Boolean).join(" ").trim();
@@ -81,9 +82,7 @@ export function CustomerViewPanel({
 
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-5">
           {customer.isLoading ? <p className="text-sm text-neutral-500">Loading customer…</p> : null}
-          {customer.error instanceof Error ? (
-            <p className="text-sm text-danger">{customer.error.message}</p>
-          ) : null}
+          <AnimatedMessage message={customer.error?.message} className="text-sm text-danger" />
           {profile ? (
             <>
               <div className="flex items-center gap-3">

@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { NumberStepper, formatStepperValue } from "@/components/platform-settings/number-stepper";
 import type { Currency, CurrencyWriteRequest } from "@/core/currencies/currency";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const controlClass =
   "h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-brand focus:ring-2 focus:ring-brand/15";
@@ -91,7 +92,7 @@ export function CurrencyDialog({
             saveCurrency();
           }}
         >
-          {formError ? <p className="text-sm text-danger">{formError}</p> : null}
+          <AnimatedMessage message={formError} className="text-sm text-danger" />
           <div>
             <label htmlFor="currency-name" className="mb-1.5 block text-[13px] font-medium text-neutral-900">
               Currency name

@@ -1,8 +1,9 @@
 import { RevealSection } from "@/components/landing/reveal-section";
-import { SectionHeading } from "@/components/landing/catalog-shared";
+import { SectionHeading, sectionPadding } from "@/components/landing/catalog-shared";
 import { NewReleaseRow } from "@/components/landing/new-release-row";
 import type { PublicBook } from "@/core/books/public-api";
 import { publicBooksApi } from "@/infrastructure/books/http-public-books-api";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const sectionSize = 4;
 
@@ -27,7 +28,7 @@ export async function NewReleases() {
   const books = await loadNewReleases();
 
   return (
-    <RevealSection className="px-6 py-8 sm:px-10 lg:px-14" aria-labelledby="new-releases">
+    <RevealSection className={`pt-20 ${sectionPadding}`} aria-labelledby="new-releases">
       <div className="w-full">
         <SectionHeading
           id="new-releases"
@@ -35,7 +36,7 @@ export async function NewReleases() {
           subtitle="Whats new? Browse latest titles in the new release category"
           href="/books"
         />
-        {books.error ? <p className="mb-4 text-sm text-danger">{books.error}</p> : null}
+        <AnimatedMessage message={books.error} className="mb-4 text-sm text-danger" />
         {!books.error && books.items.length === 0 ? (
           <p className="text-sm text-[#8d939c]">No books to show yet.</p>
         ) : null}

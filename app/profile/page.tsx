@@ -9,6 +9,7 @@ import { getCustomerSession } from "@/infrastructure/auth/customer-session";
 import { privateCustomersApi } from "@/infrastructure/customers/http-private-customers-api";
 import { ApiError } from "@/infrastructure/http/api-client";
 import { ptSerif } from "@/lib/public-font";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 export const metadata: Metadata = {
   title: "Profile",
@@ -40,7 +41,7 @@ export default async function ProfilePage() {
         <StoreHeader active={null} />
         <section className="mx-auto w-full max-w-[720px] px-6 py-10">
           <h1 className="text-[28px] font-semibold text-[#1c1f24]">Profile</h1>
-          {message ? <p className="mt-4 text-[14px] text-danger">{message}</p> : null}
+          <AnimatedMessage message={message} className="mt-4 text-[14px] text-danger" />
           {profile ? <CustomerProfileForm profile={profile} /> : null}
         </section>
       </main>

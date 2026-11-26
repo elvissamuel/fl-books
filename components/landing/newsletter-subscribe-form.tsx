@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { subscribeNewsletter } from "@/infrastructure/newsletter/newsletter-actions";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 export function NewsletterSubscribeForm() {
   const [email, setEmail] = useState("");
@@ -35,9 +36,9 @@ export function NewsletterSubscribeForm() {
     <form
       id="contact"
       onSubmit={submit}
-      className="w-full max-w-[440px] rounded-[22px] bg-[#ffe5da] p-6 text-[#1c1f24] sm:p-7"
+      className="w-full max-w-[440px] rounded-[30px] bg-[#ffe5da] p-6 text-[#1c1f24] sm:p-7"
     >
-      <h3 className="text-[22px] font-bold">Subscribe to Our Newsletter</h3>
+      <h3 className="font-serif text-[22px] font-bold sm:text-[24px]">Subscribe to Our Newsletter</h3>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <label className="sr-only" htmlFor="newsletter-email">
           Email address
@@ -56,13 +57,13 @@ export function NewsletterSubscribeForm() {
         <button
           type="submit"
           disabled={pending}
-          className="h-11 shrink-0 rounded-full bg-[#f47832] px-5 text-[13.5px] font-medium text-white transition-colors duration-300 ease-out hover:bg-[#e56d28] disabled:opacity-70"
+          className="h-11 shrink-0 rounded-full bg-[#fe7e48] px-6 font-button text-[16px] font-medium text-white transition-colors duration-300 ease-out hover:bg-[#ef6d36] disabled:opacity-70"
         >
           {pending ? "Subscribing…" : "Subscribe"}
         </button>
       </div>
-      {message ? <p className="mt-3 text-[13px] text-[#31564e]">{message}</p> : null}
-      {error ? <p className="mt-3 text-[13px] text-[#c44747]">{error}</p> : null}
+      <AnimatedMessage message={message} className="mt-3 text-[13px] text-[#31564e]" />
+      <AnimatedMessage message={error} className="mt-3 text-[13px] text-[#c44747]" />
     </form>
   );
 }

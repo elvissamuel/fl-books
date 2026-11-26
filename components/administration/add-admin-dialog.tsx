@@ -10,6 +10,7 @@ import {
   useUpdateAdminAccount,
 } from "@/features/auth/use-admin-auth";
 import { cn } from "@/lib/utils";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const permissionGroups: { label: string; items: { id: AdminPermission; label: string }[] }[] = [
   {
@@ -93,10 +94,8 @@ export function AdminAccountDialog({
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [emailAddress, setEmailAddress] = useState("");
-  const [password, setPassword] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [profilePictureUrl, setProfilePictureUrl] = useState("");
-  const [profileColourCode, setProfileColourCode] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [gender, setGender] = useState<AdminGender>("MALE");
   const [active, setActive] = useState(true);
@@ -123,7 +122,7 @@ export function AdminAccountDialog({
     setProfilePictureUrl(current.profilePictureUrl ?? "");
     setDateOfBirth(current.dateOfBirth?.slice(0, 10) ?? "");
     setGender(current.gender ?? "MALE");
-    setSelected((current.permissions ?? []).flatMap((group) => group.permissions));
+    setSelected(current.permissions ?? []);
   }, [account.data]);
 
   const pending = createAdmin.isPending || updateAdmin.isPending;
@@ -165,7 +164,7 @@ export function AdminAccountDialog({
           </button>
         </div>
 
-        {loadError ? <p className="mb-4 text-sm text-danger">{loadError}</p> : null}
+        <AnimatedMessage message={loadError} className="mb-4 text-sm text-danger" />
 
         <form
           className="space-y-4"
@@ -179,10 +178,7 @@ export function AdminAccountDialog({
                   firstName,
                   lastName,
                   emailAddress,
-                  password,
                   phoneNumber,
-                  profilePictureUrl,
-                  profileColourCode,
                   gender,
                   active,
                   permissions,
@@ -203,7 +199,7 @@ export function AdminAccountDialog({
                   lastName,
                   phoneNumber,
                   profilePictureUrl,
-                  dateOfBirth,
+                  dateOfBirth: dateOfBirth || undefined,
                   gender,
                   permissions,
                 },
@@ -250,17 +246,6 @@ export function AdminAccountDialog({
                     className={controlClass}
                   />
                 </Field>
-                <Field id="admin-password" label="Password">
-                  <input
-                    id="admin-password"
-                    type="password"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    required
-                    autoComplete="new-password"
-                    className={controlClass}
-                  />
-                </Field>
               </>
             ) : null}
             <Field id="admin-phone" label="Phone number">
@@ -288,28 +273,7 @@ export function AdminAccountDialog({
                 <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-neutral-500" />
               </div>
             </Field>
-            <Field id="admin-photo" label="Profile picture URL" required={false}>
-              <input
-                id="admin-photo"
-                value={profilePictureUrl}
-                onChange={(event) => setProfilePictureUrl(event.target.value)}
-                placeholder="https://"
-                autoComplete="off"
-                className={controlClass}
-              />
-            </Field>
-            {mode === "create" ? (
-              <Field id="admin-colour" label="Profile colour code" required={false}>
-                <input
-                  id="admin-colour"
-                  value={profileColourCode}
-                  onChange={(event) => setProfileColourCode(event.target.value)}
-                  placeholder="#31564E"
-                  autoComplete="off"
-                  className={controlClass}
-                />
-              </Field>
-            ) : (
+            {mode === "edit" ? (
               <Field id="admin-dob" label="Date of birth" required={false}>
                 <input
                   id="admin-dob"
@@ -319,7 +283,7 @@ export function AdminAccountDialog({
                   className={controlClass}
                 />
               </Field>
-            )}
+            ) : null}
           </div>
 
           {mode === "create" ? (
@@ -369,7 +333,7 @@ export function AdminAccountDialog({
             </div>
           </div>
 
-          {formError ? <p className="text-sm text-danger">{formError}</p> : null}
+          <AnimatedMessage message={formError} className="text-sm text-danger" />
 
           <button
             type="submit"

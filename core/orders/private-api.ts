@@ -68,7 +68,7 @@ export type CheckoutOrderRequest = {
 };
 
 export type CalculateOrderRequest = {
-  orderId: string;
+  orderId?: string;
   pickUpDeliveryLocationId: string;
   logisticsType: LogisticsType;
 };

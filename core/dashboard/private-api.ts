@@ -75,6 +75,12 @@ export type DashboardRecentOrder = {
   books: DashboardRecentBook[];
 };
 
+export type DashboardOrderCounts = {
+  totalOrders: number;
+  pendingOrders: number;
+  successfulOrders: number;
+};
+
 export type DashboardOverview = {
   from: string;
   to: string;
@@ -90,6 +96,7 @@ export type DashboardOverview = {
   otherShippingOrders: number;
   recentOrders: DashboardRecentOrder[];
   notes: string[];
+  orderCounts: DashboardOrderCounts;
 };
 
 export interface PrivateDashboardApi {

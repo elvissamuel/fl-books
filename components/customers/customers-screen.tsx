@@ -18,6 +18,7 @@ import {
   useFilteredAdminCustomers,
 } from "@/features/customers/use-admin-customers";
 import { cn } from "@/lib/utils";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const pageSize = 10;
 
@@ -77,12 +78,12 @@ export function CustomersScreen() {
 
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <label className="relative block w-full max-w-[280px]">
-          <span className="sr-only">Search books</span>
+          <span className="sr-only">Search customers</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400" />
           <input
             value={search}
             onChange={(event) => updateSearch(event.target.value)}
-            placeholder="Search books"
+            placeholder="Search customers"
             className="h-10 w-full rounded-full border border-neutral-200 bg-white pr-4 pl-9 text-sm text-neutral-800 outline-none placeholder:text-neutral-400 focus:border-brand focus:ring-2 focus:ring-brand/15"
           />
         </label>
@@ -109,9 +110,7 @@ export function CustomersScreen() {
         </div>
       </div>
 
-      {customers.error instanceof Error ? (
-        <p className="mb-3 text-sm text-danger">{customers.error.message}</p>
-      ) : null}
+      <AnimatedMessage message={customers.error?.message} className="mb-3 text-sm text-danger" />
       {customers.isLoading ? (
         <CustomersTableSkeleton />
       ) : (

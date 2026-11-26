@@ -14,7 +14,6 @@ export const emptyBookDraft: BookDraft = {
   inStorePickup: false,
   deliveryDispatch: false,
   bulkPurchaseAvailable: false,
-  inventoryLimit: "",
   allocations: [],
 };
 
@@ -32,7 +31,6 @@ export function bookDraftFromCatalog(book: CatalogBook): BookDraft {
     inStorePickup: book.pickupAvailable,
     deliveryDispatch: book.physicalDeliveryAvailable,
     bulkPurchaseAvailable: false,
-    inventoryLimit: String(book.stockQuantity),
     allocations:
       book.pickupAllocations.length > 0
         ? book.pickupAllocations.map((allocation) => ({

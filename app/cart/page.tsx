@@ -5,7 +5,9 @@ import { StoreHeader } from "@/components/catalog/store-header";
 import { BestSellers } from "@/components/landing/best-sellers";
 import { catalogCanvas } from "@/components/landing/catalog-shared";
 import { LandingFooter } from "@/components/landing/landing-footer";
-import { ptSerif } from "@/lib/public-font";
+import { inter, ptSerif, spaceGrotesk } from "@/lib/public-font";
+
+const cartPageFonts = `${inter.className} ${ptSerif.variable} ${spaceGrotesk.variable}`;
 
 export const metadata: Metadata = {
   title: "Cart",
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
 export default function CartPage() {
   return (
     <CartProvider>
-      <main className={`${ptSerif.className} min-h-dvh`} style={{ backgroundColor: catalogCanvas }}>
+      <main className={`${cartPageFonts} min-h-dvh`} style={{ backgroundColor: catalogCanvas }}>
         <StoreHeader active={null} />
         <CartScreen />
         <BestSellers />

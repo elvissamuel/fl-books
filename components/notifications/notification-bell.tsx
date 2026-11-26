@@ -8,6 +8,7 @@ import { NotificationDetailDialog } from "@/components/notifications/notificatio
 import { formatNotificationTime } from "@/components/notifications/format";
 import { usePrivateNotificationUnreadCount, usePrivateNotifications } from "@/features/notifications/use-notifications";
 import { cn } from "@/lib/utils";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const previewQuery = { page: 1, size: 5 };
 
@@ -68,7 +69,7 @@ export function NotificationBell() {
               ))}
             </div>
           ) : preview.error instanceof Error ? (
-            <p className="px-4 py-6 text-sm text-danger">{preview.error.message}</p>
+            <AnimatedMessage message={preview.error.message} className="px-4 py-6 text-sm text-danger" />
           ) : items.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-neutral-500">No notifications yet.</p>
           ) : (

@@ -21,6 +21,7 @@ import {
   useDeleteAdminAccount,
 } from "@/features/auth/use-admin-auth";
 import { cn } from "@/lib/utils";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const pageSize = 10;
 
@@ -87,7 +88,7 @@ export function AdministrationScreen() {
 
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <label className="relative block w-full max-w-[240px]">
-          <span className="sr-only">Search books</span>
+          <span className="sr-only">Search admins</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400" />
           <input
             value={search}
@@ -95,7 +96,7 @@ export function AdministrationScreen() {
               setSearch(event.target.value);
               setPage(1);
             }}
-            placeholder="Search books"
+            placeholder="Search admins"
             className="h-10 w-full rounded-lg border border-neutral-200/70 bg-[#f7f7f8] pr-3 pl-9 text-sm text-neutral-800 outline-none placeholder:text-neutral-400 focus:border-brand focus:ring-2 focus:ring-brand/15"
           />
         </label>
@@ -125,10 +126,8 @@ export function AdministrationScreen() {
         </div>
       </div>
 
-      {admins.error instanceof Error ? (
-        <p className="mb-3 text-sm text-danger">{admins.error.message}</p>
-      ) : null}
-      {actionError ? <p className="mb-3 text-sm text-danger">{actionError}</p> : null}
+      <AnimatedMessage message={admins.error?.message} className="mb-3 text-sm text-danger" />
+      <AnimatedMessage message={actionError} className="mb-3 text-sm text-danger" />
       {admins.isLoading ? (
         <AdministrationTableSkeleton />
       ) : (

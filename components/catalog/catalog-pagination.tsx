@@ -36,7 +36,7 @@ export function CatalogPagination({
 
   return (
     <nav
-      className="mx-auto flex w-full max-w-[760px] items-center justify-center gap-1 rounded-2xl bg-white px-4 py-3 shadow-[0_8px_24px_rgba(20,24,40,0.04)]"
+      className="flex min-h-[70px] w-full flex-wrap items-center justify-center gap-2 border border-[#ebebeb] bg-white px-4 py-[19px] sm:gap-4"
       aria-label="Pagination"
     >
       <PageLink
@@ -47,7 +47,7 @@ export function CatalogPagination({
       </PageLink>
       {tokens.map((token, index) =>
         token === "ellipsis" ? (
-          <span key={`ellipsis-${index}`} className="px-1.5 text-[13px] text-[#9aa1ab]">
+          <span key={`ellipsis-${index}`} className="inline-flex size-8 items-center justify-center rounded-[5px] border border-[#ebebeb] text-[14px] text-black">
             ...
           </span>
         ) : (
@@ -83,8 +83,8 @@ function PageLink({
   children: ReactNode;
 }) {
   const className = cn(
-    "inline-flex size-8 items-center justify-center rounded-md text-[13px] font-medium text-[#8d939c]",
-    current && "bg-brand text-white",
+    "inline-flex size-8 items-center justify-center rounded-[5px] border border-[#ebebeb] text-[12px] text-black",
+    current && "border-brand bg-brand text-white",
     href && "hover:bg-[#f4f5f9] hover:text-[#1c1f24]",
     !href && !current && "opacity-40",
   );

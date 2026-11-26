@@ -1,9 +1,16 @@
 import Image from "next/image";
 import { RevealSection } from "@/components/landing/reveal-section";
 import { AddToCartButton } from "@/components/cart/add-to-cart-button";
-import { SectionHeading, StarRating } from "@/components/landing/catalog-shared";
+import {
+  landingCard,
+  orangeButton,
+  SectionHeading,
+  sectionPadding,
+  StarRating,
+} from "@/components/landing/catalog-shared";
 import type { PublicBook } from "@/core/books/public-api";
 import { publicBooksApi } from "@/infrastructure/books/http-public-books-api";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const sectionSize = 8;
 
@@ -31,52 +38,50 @@ export async function BestSellers() {
   const books = await loadBestSellers();
 
   return (
-    <RevealSection className="px-6 pt-6 pb-16 sm:px-10 lg:px-14" aria-labelledby="best-sellers">
-      <div className="mx-auto max-w-[1180px]">
+    <RevealSection className={`pt-20 pb-28 ${sectionPadding}`} aria-labelledby="best-sellers">
+      <div className="w-full">
         <SectionHeading
           id="best-sellers"
           title="Best Seller Books"
           subtitle="Whats new? Browse latest titles in the new release category"
           href="/books"
         />
-        {books.error ? <p className="mb-4 text-sm text-danger">{books.error}</p> : null}
+        <AnimatedMessage message={books.error} className="mb-4 text-sm text-danger" />
         {!books.error && books.items.length === 0 ? (
           <p className="text-sm text-[#8d939c]">No books to show yet.</p>
         ) : null}
-        <div id="best-seller-list" className="landing-stagger grid items-stretch gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div id="best-seller-list" className="landing-stagger grid items-stretch gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {books.items.map((book) => {
             const cover = book.coverImageUrls.find((url) => url.startsWith("https://"));
             return (
               <article
                 key={book.id}
-                className="group flex h-full flex-col items-center overflow-hidden rounded-[12px] border bg-white px-2 pt-2 pb-2.5 text-center transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(20,24,40,0.08)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className={`group flex h-full flex-col items-center gap-6 overflow-hidden bg-white p-5 text-center transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${landingCard}`}
               >
-                <div className="relative aspect-square w-full shrink-0">
+                <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-[6px]">
                   {cover ? (
                     <Image
                       src={cover}
                       alt={book.title}
                       fill
-                      sizes="280px"
+                      sizes="267px"
                       className="object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                     />
                   ) : null}
                 </div>
-                <div className="mt-2 flex h-3.5 shrink-0 justify-center">
+                <div className="flex w-full flex-1 flex-col items-center">
                   <StarRating />
-                </div>
-                <h3 className="mt-1.5 line-clamp-2 min-h-[2.75rem] w-full text-[16px] leading-snug font-semibold text-[#1c1f24]">
-                  {book.title}
-                </h3>
-                <p className="mt-1 line-clamp-2 min-h-10 w-full text-[13px] leading-5 text-[#8d939c]">
-                  {book.shortDescription}
-                </p>
-                <div className="mt-auto w-full max-w-[210px] pt-2">
-                  <p className="text-[15px] font-semibold text-[#f47832]">{naira(book.price)}</p>
-                  <AddToCartButton
-                    bookId={book.id}
-                    className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#f47832] text-[13.5px] font-medium text-white transition-colors duration-300 ease-out hover:bg-[#e56d28] disabled:opacity-60"
-                  />
+                  <h3 className="mt-2 line-clamp-2 w-full text-[20px] leading-[1.5] font-bold text-[#111111] sm:text-[24px]">
+                    {book.title}
+                  </h3>
+                  <p className="mt-2 line-clamp-2 w-full text-[12px] leading-[23px] text-black">
+                    {book.shortDescription}
+                  </p>
+                  <p className="mt-auto flex items-baseline justify-center gap-2 pt-1">
+                    <span className="font-serif text-[20px] font-bold text-brand">{naira(book.price)}</span>
+                    <span className="text-[13.4px] text-[#666666]">$17.00 USD</span>
+                  </p>
+                  <AddToCartButton bookId={book.id} className={`mt-1 w-full ${orangeButton}`} />
                 </div>
               </article>
             );

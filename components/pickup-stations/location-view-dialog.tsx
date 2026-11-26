@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { PickupLocation } from "@/core/pickup-stations/private-api";
 import { usePrivatePickupLocation } from "@/features/pickup-stations/use-pickup-stations";
 import { cn } from "@/lib/utils";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 export function LocationViewDialog({
   locationId,
@@ -61,9 +62,7 @@ export function LocationViewDialog({
         </div>
 
         {location.isLoading ? <p className="text-sm text-neutral-500">Loading location…</p> : null}
-        {location.error instanceof Error ? (
-          <p className="text-sm text-danger">{location.error.message}</p>
-        ) : null}
+        <AnimatedMessage message={location.error?.message} className="text-sm text-danger" />
         {location.data ? <LocationDetails location={location.data} /> : null}
 
         <Button

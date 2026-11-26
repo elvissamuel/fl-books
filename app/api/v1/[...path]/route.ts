@@ -9,6 +9,7 @@ import { apiBaseUrl } from "@/infrastructure/http/api-client";
 export const dynamic = "force-dynamic";
 
 const expiredMessage = "Session expired or invalid; please log in again";
+const backendErrorMessage = "The server could not complete this request. Please try again later.";
 
 function isCustomerPrivate(path: string[]) {
   if (path[0] === "cart" && (path[1] === "private" || path[1] === "public" || path[1] === "items")) return true;
@@ -178,6 +179,15 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   }
 
   const text = upstream.body.toString("utf8");
+
+  if (upstream.status === 401 && isBackendErrorPage(text)) {
+    console.error("[api]", method, upstreamPath, "backend error reported as 401", text);
+    return NextResponse.json(
+      { success: false, message: backendErrorMessage, path: upstreamPath },
+      { status: 502, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   const usedAdminSession = isPrivate && !isCustomerPrivate(path) && !clientAuthorization && !usedCustomerSession;
   const tokenRejected = upstream.status === 401 && /expired|invalid|missing token/i.test(text);
   if (tokenRejected && usedCustomerSession) {
@@ -265,10 +275,15 @@ function requestUpstream(url: string, method: string, headers: Headers, body?: A
 function readJson(text: string) {
   if (!text) return null;
   try {
-    return JSON.parse(text) as { message?: unknown };
+    return JSON.parse(text) as { message?: unknown; path?: unknown };
   } catch {
     return null;
   }
+}
+
+function isBackendErrorPage(text: string) {
+  const parsed = readJson(text);
+  return parsed?.path === "/error";
 }
 
 export const GET = forward;

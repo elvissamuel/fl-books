@@ -14,13 +14,24 @@ const navLinks = [
   { label: "Contact Us", href: "/contact" },
 ] as const;
 
-export async function StoreHeader({ active = "Books" }: { active?: string | null }) {
+export async function StoreHeader({
+  active = "Books",
+  sticky = false,
+}: {
+  active?: string | null;
+  sticky?: boolean;
+}) {
   const session = await getCustomerSession();
   const pictureUrl = session ? await customerNavPhotoUrl(session.accessToken) : "";
 
-  return (
-    <header className="relative z-20 flex items-center justify-between bg-white px-6 py-5 sm:px-10 lg:px-14">
-      <BrandMark className="h-24 md:h-32" />
+  const header = (
+    <header
+      className={cn(
+        "z-40 flex h-[100px] items-center justify-between bg-white px-6 sm:px-10 lg:px-[60px]",
+        sticky ? "fixed inset-x-0 top-0 shadow-[0_1px_0_#ebebeb]" : "relative",
+      )}
+    >
+      <BrandMark trimmed />
       <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 md:flex" aria-label="Primary">
         {navLinks.map((link) => (
           <a
@@ -28,7 +39,7 @@ export async function StoreHeader({ active = "Books" }: { active?: string | null
             href={link.href}
             className={cn(
               "text-[16px] font-medium",
-              link.label === active ? "text-[#1c1f24]" : "text-[#6d7480] hover:text-[#1c1f24]",
+              link.label === active ? "text-[#111111]" : "text-[#111111]/80 hover:text-[#111111]",
             )}
           >
             {link.label}
@@ -42,5 +53,16 @@ export async function StoreHeader({ active = "Books" }: { active?: string | null
         {session ? <AccountMenu pictureUrl={pictureUrl} /> : null}
       </div>
     </header>
+  );
+
+  if (!sticky) {
+    return header;
+  }
+
+  return (
+    <>
+      <div className="h-[100px]" aria-hidden="true" />
+      {header}
+    </>
   );
 }

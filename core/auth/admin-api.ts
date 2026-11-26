@@ -35,10 +35,13 @@ export type AdminModule =
   | "ADMIN"
   | "ACTIVITY_LOG";
 
-export type AdminPermissionGroup = {
-  module: AdminModule;
-  permissions: AdminPermission[];
-};
+const permissionActions = ["_CREATE", "_VIEW", "_UPDATE", "_DELETE"];
+
+export function moduleOfPermission(permission: AdminPermission): AdminModule {
+  const action = permissionActions.find((suffix) => permission.endsWith(suffix));
+  const moduleName = action ? permission.slice(0, -action.length) : permission;
+  return moduleName as AdminModule;
+}
 
 export type AdminAccount = {
   adminId: string;
@@ -54,7 +57,7 @@ export type AdminAccount = {
   age: string | null;
   userType: "ADMIN" | "CUSTOMER";
   superAdmin: boolean;
-  permissions: AdminPermissionGroup[];
+  permissions: AdminPermission[];
   active: boolean;
   userActive: boolean;
   userVerified: boolean;
@@ -80,16 +83,20 @@ export type AdminAuthResponse = {
   accessToken: string;
   refreshToken: string;
   admin: AdminAccount;
+  mustChangePassword?: boolean;
+  passwordSetupToken?: string;
+};
+
+export type AdminInitialPasswordRequest = {
+  setupToken: string;
+  newPassword: string;
 };
 
 export type AdminCreateRequest = {
   firstName: string;
   lastName: string;
   emailAddress: string;
-  password: string;
   phoneNumber: string;
-  profilePictureUrl: string;
-  profileColourCode: string;
   gender: AdminGender;
   active: boolean;
   permissions: AdminPermission[];
@@ -126,7 +133,7 @@ export type AdminUpdateRequest = {
   lastName: string;
   phoneNumber: string;
   profilePictureUrl: string;
-  dateOfBirth: string;
+  dateOfBirth?: string;
   gender: AdminGender;
   permissions: AdminPermission[];
 };
@@ -152,6 +159,7 @@ export interface AdminAuthApi {
     request: AdminForgotPasswordRequest,
   ): Promise<ApiResponse<AdminForgotPasswordResponse>>;
   resetPassword(request: AdminResetPasswordRequest): Promise<ApiResponse<string | null>>;
+  completePasswordSetup(request: AdminInitialPasswordRequest): Promise<ApiResponse<string | null>>;
   get(adminId: string, accessToken: string): Promise<ApiResponse<AdminAccount>>;
   update(
     adminId: string,

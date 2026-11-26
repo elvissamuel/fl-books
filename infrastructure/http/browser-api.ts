@@ -81,8 +81,6 @@ export async function browserApi<T>(
       return sessionExpired ? { ok: false, message, sessionExpired: true } : { ok: false, message };
     }
 
-    console.info("[api]", method, path, response.status, parsed);
-
     if (!parsed || typeof parsed !== "object" || !("success" in parsed)) {
       const message = `Request to ${path} returned an unexpected response.`;
       console.error("[api]", method, path, parsed);

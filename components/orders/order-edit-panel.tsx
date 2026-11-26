@@ -15,6 +15,7 @@ import {
   usePrivateOrder,
   useUpdateOrderFulfilmentStatus,
 } from "@/features/orders/use-orders";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const fulfilmentStatusLabels: Record<FulfilmentStatus, string> = {
   ORDER_PLACED: "Order Placed",
@@ -197,9 +198,7 @@ export function OrderEditPanel({
             Edit order {data ? orderNumber(data) : orderId}
           </h2>
           {order.isLoading ? <p className="text-sm text-neutral-500">Loading order…</p> : null}
-          {order.error instanceof Error ? (
-            <p className="text-sm text-danger">{order.error.message}</p>
-          ) : null}
+          <AnimatedMessage message={order.error?.message} className="text-sm text-danger" />
 
           {data ? (
             <>
@@ -247,7 +246,7 @@ export function OrderEditPanel({
                     {updateStatus.isPending ? "Publishing…" : "Publish"}
                   </Button>
                 </div>
-                {error ? <p className="mt-2 text-sm text-danger">{error}</p> : null}
+                <AnimatedMessage message={error} className="mt-2 text-sm text-danger" />
               </section>
 
               <section className="mt-3 rounded-xl border border-neutral-200 px-4 py-3.5">
@@ -376,8 +375,8 @@ export function OrderEditPanel({
               >
                 {cancelOrder.isPending ? "Cancelling…" : "Cancel Order"}
               </button>
-              {cancelError ? <p className="mt-2 text-center text-sm text-danger">{cancelError}</p> : null}
-              {cancelNotice ? <p className="mt-2 text-center text-sm text-[#1f8f4e]">{cancelNotice}</p> : null}
+              <AnimatedMessage message={cancelError} className="mt-2 text-center text-sm text-danger" />
+              <AnimatedMessage message={cancelNotice} className="mt-2 text-center text-sm text-[#1f8f4e]" />
 
             </>
           ) : null}

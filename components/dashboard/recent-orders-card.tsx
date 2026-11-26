@@ -68,7 +68,7 @@ export function RecentOrdersCard({ orders }: { orders: RecentOrder[] }) {
       <Table>
         <TableHeader className="bg-neutral-50/80">
           <TableRow className="hover:bg-transparent">
-            {["Order ID", "Customer", "Type", "Amount", "Book type", "Price", "Qty", "Status", "Action"].map(
+            {["Order ID", "Customer", "Type", "Amount", "Book name", "Price", "Qty", "Status", "Action"].map(
               (heading) => (
                 <TableHead
                   key={heading}

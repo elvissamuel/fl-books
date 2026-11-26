@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronLeft, ChevronUp, Phone, Search, User } from "lucide-react";
 import { useCart } from "@/components/cart/cart-provider";
+import { useOrderCalculation } from "@/features/orders/use-order-calculation";
 import type { PublicCustomer } from "@/core/customers/public-api";
 import type { PrivateDeliveryOutlet } from "@/core/pickup-stations/delivery-outlet-api";
 import type { PickupLocation } from "@/core/pickup-stations/private-api";
@@ -18,6 +19,7 @@ import { listPrivateDeliveryOutlets } from "@/infrastructure/pickup-stations/del
 import { listPrivatePickupLocations } from "@/infrastructure/pickup-stations/pickup-locations-actions";
 import { paymentVerifyKey } from "@/components/checkout/payment-return";
 import { toast } from "@/components/ui/toaster";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const deliveryWindow = "Delivery between 21 August and 26 August";
 
@@ -44,7 +46,7 @@ function RadioMark({ checked }: { checked: boolean }) {
         checked ? "border-[#f47832]" : "border-[#cfd3da]"
       }`}
     >
-      {checked ? <span className="size-[9px] rounded-full bg-[#f47832]" /> : null}
+      {checked ? <span className="size-[9px] rounded-full bg-[#fe7e48]" /> : null}
     </span>
   );
 }
@@ -206,10 +208,18 @@ export function CheckoutScreen() {
   }, [debouncedQuery, method, outletsOpen]);
 
   const items = cart?.items ?? [];
+  const locationId = method === "pickup" ? selectedArea?.id : selectedOutlet?.id;
+  const logisticsType = method === "pickup" ? "PICK_UP" : "DELIVERY";
+  const canCalculateOrder = Boolean(locationId) && items.length > 0;
+  const calculationRequest =
+    canCalculateOrder && locationId ? { logisticsType, pickUpDeliveryLocationId: locationId } as const : null;
+  const calculation = useOrderCalculation(calculationRequest, cart?.updatedAt ?? "");
+  const confirmedCalculation = calculation.isError ? undefined : calculation.data;
   const subtotal = cart?.subtotal ?? 0;
-  const weightSurcharge = 0;
-  const tax = Math.round(subtotal * 0.075);
-  const total = subtotal + weightSurcharge + tax;
+  const weightSurcharge = confirmedCalculation?.weightSurChargePrice ?? 0;
+  const vat = confirmedCalculation?.totalTaxPrice ?? 0;
+  const vatCharged = vat > 0;
+  const total = confirmedCalculation?.totalAmount ?? subtotal;
   const selectedCurrency = currencies.find((currency) => currency.id === currencyId) ?? null;
   const payingInNaira = !selectedCurrency || selectedCurrency.currencyCode === "NGN";
 
@@ -247,12 +257,13 @@ export function CheckoutScreen() {
 
   function paymentBlocker() {
     if (items.length === 0) return "Add a book to your cart before payment.";
-    const locationId = method === "pickup" ? selectedArea?.id : selectedOutlet?.id;
     if (!locationId) {
       return method === "pickup" ? "Choose your area before payment." : "Choose a delivery outlet before payment.";
     }
     if (!sameAsMe && (!name.trim() || !phone.trim())) return "Add the recipient name and phone number.";
     if (!currencyId) return currencyMessage || "Select a currency.";
+    if (calculation.isFetching) return "Wait for your order total to finish calculating.";
+    if (!confirmedCalculation) return "Payment is unavailable until your order total can be calculated.";
     return "";
   }
 
@@ -277,7 +288,6 @@ export function CheckoutScreen() {
       setCheckoutMessage(blocker);
       return;
     }
-    const locationId = method === "pickup" ? selectedArea?.id : selectedOutlet?.id;
     if (!locationId || !currencyId) return;
 
     setPaying(true);
@@ -302,7 +312,7 @@ export function CheckoutScreen() {
       paymentClientServiceType: provider,
       recipientName: sameAsMe ? "" : name.trim(),
       recipientPhone: sameAsMe ? "" : phone.trim(),
-      logisticsType: method === "pickup" ? "PICK_UP" : "DELIVERY",
+      logisticsType,
       sameAsMe,
       currencyId,
     });
@@ -342,7 +352,7 @@ export function CheckoutScreen() {
   return (
     <div className="mx-auto grid w-full max-w-[1120px] items-start gap-5 px-4 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-10">
       <div className="space-y-4">
-        <section className="rounded-2xl border border-[#e7e9ee] bg-white px-4 py-4 sm:px-5">
+        <section className="rounded-[10px] border border-[#ebebeb] bg-white px-4 py-4 sm:px-5">
           <button
             type="button"
             onClick={goBack}
@@ -376,7 +386,7 @@ export function CheckoutScreen() {
                     setDebouncedQuery("");
                     setCheckoutMessage("");
                   }}
-                  className="flex w-full items-start gap-3 rounded-xl border border-[#e6e8ee] px-4 py-3 text-left"
+                  className="flex w-full items-start gap-3 rounded-[8px] border border-[#ebebeb] px-4 py-3 text-left"
                 >
                   <span className="mt-0.5">
                     <RadioMark checked={checked} />
@@ -392,12 +402,12 @@ export function CheckoutScreen() {
         </section>
 
         {method === "delivery" ? (
-          <section className="rounded-2xl border border-[#e7e9ee] bg-white px-4 py-4 sm:px-5">
+          <section className="rounded-[10px] border border-[#ebebeb] bg-white px-4 py-4 sm:px-5">
             <h2 className="text-[15px] font-semibold text-[#1c1f24]">Delivery outlet</h2>
             <button
               type="button"
               onClick={() => setOutletsOpen((open) => !open)}
-              className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-[#e6e8ee] px-4 py-3 text-left text-[14px] text-[#1c1f24]"
+              className="mt-3 flex w-full items-center justify-between gap-3 rounded-[8px] border border-[#ebebeb] px-4 py-3 text-left text-[14px] text-[#1c1f24]"
             >
               {selectedOutlet ? (
                 <span>
@@ -416,8 +426,8 @@ export function CheckoutScreen() {
               )}
             </button>
             {outletsOpen ? (
-              <div className="mt-3 rounded-xl border border-[#e3e8f2] p-3">
-                <label className="flex h-11 items-center gap-2 rounded-lg border border-[#e6e8ee] px-3 text-[#9aa1ab]">
+              <div className="mt-3 rounded-[8px] border border-[#ebebeb] p-3">
+                <label className="flex h-11 items-center gap-2 rounded-[5px] border border-[#ebebeb] px-3 text-[#9aa1ab]">
                   <Search className="size-4" strokeWidth={1.75} />
                   <input
                     value={query}
@@ -438,7 +448,7 @@ export function CheckoutScreen() {
                           setSelectedOutlet(outlet);
                           setOutletsOpen(false);
                         }}
-                        className="flex w-full items-center justify-between gap-3 rounded-xl border border-[#e6e8ee] px-4 py-3 text-left"
+                        className="flex w-full items-center justify-between gap-3 rounded-[8px] border border-[#ebebeb] px-4 py-3 text-left"
                       >
                         <span>
                           <span className="block text-[14px] font-semibold text-[#1c1f24]">{outlet.outletName}</span>
@@ -460,12 +470,12 @@ export function CheckoutScreen() {
         ) : null}
 
         {method === "pickup" ? (
-        <section className="rounded-2xl border border-[#e7e9ee] bg-white px-4 py-4 sm:px-5">
+        <section className="rounded-[10px] border border-[#ebebeb] bg-white px-4 py-4 sm:px-5">
           <h2 className="text-[15px] font-semibold text-[#1c1f24]">Choose Your Area</h2>
           <button
             type="button"
             onClick={() => setAreasOpen((open) => !open)}
-            className="mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-[#e6e8ee] px-4 py-3 text-left text-[14px] text-[#1c1f24]"
+            className="mt-3 flex w-full items-center justify-between gap-3 rounded-[8px] border border-[#ebebeb] px-4 py-3 text-left text-[14px] text-[#1c1f24]"
           >
             {selectedArea ? (
               <span>
@@ -483,8 +493,8 @@ export function CheckoutScreen() {
           </button>
 
           {areasOpen ? (
-            <div className="mt-3 rounded-xl border border-[#e3e8f2] p-3">
-              <label className="flex h-11 items-center gap-2 rounded-lg border border-[#e6e8ee] px-3 text-[#9aa1ab]">
+            <div className="mt-3 rounded-[8px] border border-[#ebebeb] p-3">
+              <label className="flex h-11 items-center gap-2 rounded-[5px] border border-[#ebebeb] px-3 text-[#9aa1ab]">
                 <Search className="size-4" strokeWidth={1.75} />
                 <input
                   value={query}
@@ -505,7 +515,7 @@ export function CheckoutScreen() {
                         setSelectedArea(area);
                         setAreasOpen(false);
                       }}
-                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-[#e6e8ee] px-4 py-3 text-left"
+                      className="flex w-full items-center justify-between gap-3 rounded-[8px] border border-[#ebebeb] px-4 py-3 text-left"
                     >
                       <span>
                         <span className="block text-[14px] font-semibold text-[#1c1f24]">{area.locationName}</span>
@@ -538,10 +548,10 @@ export function CheckoutScreen() {
             </label>
           </div>
           {sameAsMe ? null : (
-          <div className="mt-3 space-y-3 rounded-2xl border border-[#e7e9ee] bg-white px-4 py-4">
+          <div className="mt-3 space-y-3 rounded-[10px] border border-[#ebebeb] bg-white px-4 py-4">
             <label className="block">
               <span className="text-[13px] text-[#1c1f24]">Name</span>
-              <span className="mt-1.5 flex h-11 items-center gap-2 rounded-lg border border-[#e6e8ee] px-3 text-[#b0b6bf]">
+              <span className="mt-1.5 flex h-11 items-center gap-2 rounded-[5px] border border-[#ebebeb] px-3 text-[#b0b6bf]">
                 <User className="size-4" strokeWidth={1.75} />
                 <input
                   value={name}
@@ -553,7 +563,7 @@ export function CheckoutScreen() {
             </label>
             <label className="block">
               <span className="text-[13px] text-[#1c1f24]">Phone Number</span>
-              <span className="mt-1.5 flex h-11 items-center gap-2 rounded-lg border border-[#e6e8ee] px-3 text-[#b0b6bf]">
+              <span className="mt-1.5 flex h-11 items-center gap-2 rounded-[5px] border border-[#ebebeb] px-3 text-[#b0b6bf]">
                 <Phone className="size-4" strokeWidth={1.75} />
                 <input
                   value={phone}
@@ -570,13 +580,13 @@ export function CheckoutScreen() {
 
         <section>
           <h2 className="text-[15px] font-semibold text-[#1c1f24]">Payment Details</h2>
-          <div className="mt-3 rounded-2xl border border-[#e7e9ee] bg-white px-4 py-4">
+          <div className="mt-3 rounded-[10px] border border-[#ebebeb] bg-white px-4 py-4">
             <label className="block">
               <span className="text-[14px] font-semibold text-[#1c1f24]">Currency</span>
               <select
                 value={currencyId}
                 onChange={(event) => setCurrencyId(event.target.value)}
-                className="mt-2 h-11 w-full rounded-lg border border-[#e6e8ee] bg-white px-3 text-[14px] text-[#1c1f24] outline-none"
+                className="mt-2 h-11 w-full rounded-[5px] border border-[#ebebeb] bg-white px-3 text-[14px] text-[#1c1f24] outline-none"
               >
                 <option value="">Select currency</option>
                 {currencies.map((currency) => (
@@ -596,8 +606,8 @@ export function CheckoutScreen() {
                         : "Amount to pay is unavailable."}
                 </span>
               ) : null}
-              {currencyMessage ? <span className="mt-2 block text-[12px] text-danger">{currencyMessage}</span> : null}
-              {convertMessage ? <span className="mt-2 block text-[12px] text-danger">{convertMessage}</span> : null}
+              <AnimatedMessage message={currencyMessage} className="mt-2 block text-[12px] text-danger" />
+              <AnimatedMessage message={convertMessage} className="mt-2 block text-[12px] text-danger" />
             </label>
             <h3 className="mt-4 text-[14px] font-semibold text-[#1c1f24]">Select Payment Method</h3>
             <div className="mt-3">
@@ -630,7 +640,7 @@ export function CheckoutScreen() {
         </section>
       </div>
 
-      <aside className="rounded-2xl border border-[#e7e9ee] bg-white p-5 lg:sticky lg:top-6">
+      <aside className="rounded-[10px] border border-[#ebebeb] bg-white p-5 lg:sticky lg:top-6">
         <h2 className="text-[16px] font-semibold text-[#1c1f24]">Books</h2>
         <ul className="mt-3 space-y-2.5 border-b border-[#eceef2] pb-4">
           {items.length === 0 ? (
@@ -657,13 +667,15 @@ export function CheckoutScreen() {
             <dt className="text-[#8d939c]">Weight Surcharge (&gt;1kg)</dt>
             <dd className="text-[#1c1f24]">{naira(weightSurcharge)}</dd>
           </div>
-          <div className="flex items-center justify-between">
-            <dt className="text-[#8d939c]">Tax (7.5%)</dt>
-            <dd className="text-[#1c1f24]">{naira(tax)}</dd>
-          </div>
+          {vatCharged ? (
+            <div className="flex items-center justify-between">
+              <dt className="text-[#8d939c]">VAT</dt>
+              <dd className="text-[#1c1f24]">{naira(vat)}</dd>
+            </div>
+          ) : null}
           <div className="flex items-center justify-between pt-1">
             <dt className="font-semibold text-[#1c1f24]">Total</dt>
-            <dd className="font-semibold text-[#1c1f24]">{naira(total)}</dd>
+            <dd className="font-semibold text-[#1c1f24]">{calculation.isFetching ? "..." : naira(total)}</dd>
           </div>
           {selectedCurrency && !payingInNaira ? (
             <div className="flex items-center justify-between border-t border-[#eceef2] pt-2">
@@ -678,12 +690,13 @@ export function CheckoutScreen() {
             </div>
           ) : null}
         </dl>
-        {checkoutMessage ? <p className="mt-3 text-[12px] text-danger">{checkoutMessage}</p> : null}
+        <AnimatedMessage message={calculation.error?.message} className="mt-3 text-[12px] text-danger" />
+        <AnimatedMessage message={checkoutMessage} className="mt-3 text-[12px] text-danger" />
         <button
           type="button"
           disabled={paying || items.length === 0}
           onClick={requestPayment}
-          className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#f47832] text-[14px] font-medium text-white hover:bg-[#e56d28] disabled:opacity-60"
+          className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-[5px] bg-[#fe7e48] font-button text-[16px] font-medium text-white hover:bg-[#ef6d36] disabled:opacity-60"
         >
           {paying ? "Proceeding..." : "Proceed to Payment"}
         </button>
@@ -749,7 +762,7 @@ function NairaPaymentNotice({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         tabIndex={-1}
-        className="relative w-full max-w-[400px] rounded-2xl bg-white px-7 pt-7 pb-6 text-center shadow-[0_18px_50px_rgba(17,24,22,0.18)] outline-none"
+        className="relative w-full max-w-[400px] rounded-[10px] bg-white px-7 pt-7 pb-6 text-center shadow-[0_18px_50px_rgba(17,24,22,0.18)] outline-none"
       >
         <h2 id={titleId} className="text-[17px] font-bold tracking-tight text-[#1c1f24]">
           Pay the naira equivalent
@@ -765,7 +778,7 @@ function NairaPaymentNotice({
             type="button"
             disabled={pending}
             onClick={onClose}
-            className="inline-flex h-11 flex-1 items-center justify-center rounded-lg border border-[#e6e8ee] text-[14px] font-medium text-[#1c1f24] disabled:opacity-60"
+            className="inline-flex h-11 flex-1 items-center justify-center rounded-[5px] border border-[#ebebeb] text-[14px] font-medium text-[#1c1f24] disabled:opacity-60"
           >
             Cancel
           </button>
@@ -773,7 +786,7 @@ function NairaPaymentNotice({
             type="button"
             disabled={pending}
             onClick={onConfirm}
-            className="inline-flex h-11 flex-1 items-center justify-center rounded-lg bg-[#f47832] text-[14px] font-medium text-white hover:bg-[#e56d28] disabled:opacity-60"
+            className="inline-flex h-11 flex-1 items-center justify-center rounded-[5px] bg-[#fe7e48] font-button text-[16px] font-medium text-white hover:bg-[#ef6d36] disabled:opacity-60"
           >
             Confirm
           </button>

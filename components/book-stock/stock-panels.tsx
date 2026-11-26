@@ -10,6 +10,7 @@ import { formatWeightFromGrams } from "@/core/books/format";
 import type { BookStockCount, BookStockSummary } from "@/core/books/stock-api";
 import { formatNaira } from "@/core/dashboard/format";
 import { useAddPrivateBookStock, usePrivateBookStockSummary } from "@/features/book-stock/use-book-stock";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 function StockPanel({
   title,
@@ -148,7 +149,7 @@ export function AddStockPanel({ book, onClose }: { book: BookStockCount; onClose
         className="mt-1.5 w-full resize-none rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-800 outline-none placeholder:text-neutral-400 focus:border-brand focus:ring-2 focus:ring-brand/15"
       />
 
-      {error ? <p className="mt-3 text-sm text-danger">{error}</p> : null}
+      <AnimatedMessage message={error} className="mt-3 text-sm text-danger" />
 
       <Button type="button" className="mt-5 h-10 w-full rounded-full" disabled={addStock.isPending} onClick={submit}>
         {addStock.isPending ? "Adding…" : "Add stock"}
@@ -197,7 +198,7 @@ export function StockDetailPanel({ book, onClose }: { book: BookStockCount; onCl
       <section className="mt-4">
         <h3 className="text-sm font-semibold text-neutral-950">Stock summary</h3>
         {summary.isLoading ? <p className="mt-2 text-sm text-neutral-500">Loading stock summary…</p> : null}
-        {summary.error instanceof Error ? <p className="mt-2 text-sm text-danger">{summary.error.message}</p> : null}
+        <AnimatedMessage message={summary.error?.message} className="mt-2 text-sm text-danger" />
         {data ? (
           <dl className="mt-2 divide-y divide-neutral-100 rounded-2xl border border-neutral-200">
             {summaryRows.map((row) => (

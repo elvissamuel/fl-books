@@ -10,6 +10,7 @@ import {
   markCustomerNotificationRead,
 } from "@/infrastructure/notifications/notification-actions";
 import { ptSerif } from "@/lib/public-font";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 export function CustomerNotificationDialog({
   id,
@@ -103,7 +104,7 @@ export function CustomerNotificationDialog({
             <div className="h-10 animate-pulse rounded-xl bg-[#f4f5f9]" />
           </div>
         ) : null}
-        {error ? <p className="text-sm text-danger">{error}</p> : null}
+        <AnimatedMessage message={error} className="text-sm text-danger" />
         {item ? (
           <div className="space-y-4">
             <p className="rounded-xl bg-[#f7faf8] px-4 py-3 text-sm leading-6 text-[#3d4450]">{item.message}</p>

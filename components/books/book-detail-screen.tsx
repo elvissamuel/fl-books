@@ -6,10 +6,16 @@ import { ArrowLeft } from "lucide-react";
 import { BookCover } from "@/components/books/book-cover";
 import { Badge } from "@/components/ui/badge";
 import { formatWeightFromGrams } from "@/core/books/format";
-import type { BookPublicationStatus, CatalogBook } from "@/core/books/private-api";
+import type {
+  BookPickupAllocation,
+  BookPublicationStatus,
+  CatalogBook,
+} from "@/core/books/private-api";
 import { formatNaira } from "@/core/dashboard/format";
 import { usePrivateBook } from "@/features/books/use-books";
+import { usePrivatePickupLocation } from "@/features/pickup-stations/use-pickup-stations";
 import { cn } from "@/lib/utils";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const publicationLabels: Record<BookPublicationStatus, string> = {
   DRAFT: "Draft",
@@ -32,9 +38,7 @@ export function BookDetailScreen({ bookId }: { bookId: string }) {
       </Link>
 
       {book.isLoading ? <p className="mt-6 text-sm text-neutral-500">Loading book…</p> : null}
-      {book.error instanceof Error ? (
-        <p className="mt-6 text-sm text-danger">{book.error.message}</p>
-      ) : null}
+      <AnimatedMessage message={book.error?.message} className="mt-6 text-sm text-danger" />
       {book.data ? <BookDetail book={book.data} /> : null}
     </div>
   );
@@ -115,10 +119,7 @@ function BookDetail({ book }: { book: CatalogBook }) {
               className="size-10 rounded-lg object-cover"
             />
           ) : null}
-          <div>
-            <p className="text-sm font-medium text-neutral-900">{book.category?.name || "—"}</p>
-            <p className="text-xs text-neutral-500">{book.category?.id || "—"}</p>
-          </div>
+          <p className="text-sm font-medium text-neutral-900">{book.category?.name || "—"}</p>
         </div>
       </section>
 
@@ -132,26 +133,40 @@ function BookDetail({ book }: { book: CatalogBook }) {
               <thead className="bg-[#f7f7f8] text-xs text-neutral-500">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">Pickup location</th>
-                  <th className="px-4 py-2.5 font-medium">Quantity</th>
+                  <th className="px-4 py-2.5 font-medium">Copies</th>
                   <th className="px-4 py-2.5 font-medium">Enabled</th>
                 </tr>
               </thead>
               <tbody>
                 {book.pickupAllocations.map((allocation) => (
-                  <tr key={allocation.pickupLocationId} className="border-t border-neutral-100">
-                    <td className="px-4 py-3 text-neutral-800">{allocation.pickupLocationId}</td>
-                    <td className="px-4 py-3 tabular-nums text-neutral-800">{allocation.quantity}</td>
-                    <td className="px-4 py-3 text-neutral-800">{allocation.enabled ? "Yes" : "No"}</td>
-                  </tr>
+                  <PickupAllocationRow key={allocation.pickupLocationId} allocation={allocation} />
                 ))}
               </tbody>
             </table>
           </div>
         )}
       </section>
-
-      <p className="mt-4 text-xs text-neutral-400">Book ID {book.id}</p>
     </article>
+  );
+}
+
+function PickupAllocationRow({ allocation }: { allocation: BookPickupAllocation }) {
+  const location = usePrivatePickupLocation(allocation.pickupLocationId);
+  const unnamedLabel = location.isLoading ? "Loading location…" : "Unknown pickup location";
+
+  return (
+    <tr className="border-t border-neutral-100">
+      <td className="px-4 py-3">
+        <p className="text-neutral-800">{location.data?.locationName ?? unnamedLabel}</p>
+        {location.data?.fullAddress ? (
+          <p className="mt-0.5 text-xs text-neutral-500">{location.data.fullAddress}</p>
+        ) : null}
+      </td>
+      <td className="px-4 py-3 tabular-nums text-neutral-800">
+        {allocation.quantity.toLocaleString("en-US")}
+      </td>
+      <td className="px-4 py-3 text-neutral-800">{allocation.enabled ? "Yes" : "No"}</td>
+    </tr>
   );
 }
 

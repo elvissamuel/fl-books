@@ -2,10 +2,21 @@
 
 import { useEffect, useId, useState } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Minus, Plus, ShoppingCart, Store, Truck, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  LoaderCircle,
+  Minus,
+  Plus,
+  ShoppingCart,
+  Store,
+  Truck,
+  X,
+} from "lucide-react";
 import { CartAuthMessage } from "@/components/cart/cart-auth-message";
 import { useCart } from "@/components/cart/cart-provider";
-import { StarRating } from "@/components/landing/catalog-shared";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
+import { orangeButton, StarRating } from "@/components/landing/catalog-shared";
 import type { PublicBook } from "@/core/books/public-api";
 import { getPublicBook } from "@/infrastructure/books/public-books-actions";
 import { cn } from "@/lib/utils";
@@ -14,7 +25,7 @@ type Fulfillment = "delivery" | "pickup";
 
 function naira(value: number) {
   const digits = Math.round(value).toString();
-  return `N${digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+  return `₦${digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
 }
 
 function coversOf(book: PublicBook) {
@@ -28,6 +39,82 @@ function weightLabel(grams: number) {
     return `${text} kg`;
   }
   return `${Math.round(grams)} g`;
+}
+
+const quantityButton =
+  "inline-flex size-[43px] items-center justify-center rounded-[5px] transition-colors duration-200 ease-out disabled:opacity-40";
+
+function SkeletonBlock({ className }: { className: string }) {
+  return <div className={cn("animate-pulse rounded-[5px] bg-[#eceef2]", className)} />;
+}
+
+function BookPreviewSkeleton() {
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]" aria-hidden="true">
+      <div>
+        <div className="flex h-[340px] items-center justify-center rounded-[10px] bg-[#f5f6fa]">
+          <SkeletonBlock className="h-[260px] w-[260px] rounded-[10px]" />
+        </div>
+        <div className="mt-3 flex gap-3">
+          <SkeletonBlock className="size-[72px]" />
+          <SkeletonBlock className="size-[72px]" />
+          <SkeletonBlock className="size-[72px]" />
+        </div>
+      </div>
+      <div className="pt-1">
+        <SkeletonBlock className="h-4 w-24" />
+        <SkeletonBlock className="mt-4 h-8 w-4/5" />
+        <SkeletonBlock className="mt-2 h-8 w-1/2" />
+        <SkeletonBlock className="mt-5 h-3.5 w-full" />
+        <SkeletonBlock className="mt-2 h-3.5 w-full" />
+        <SkeletonBlock className="mt-2 h-3.5 w-3/4" />
+        <SkeletonBlock className="mt-5 h-7 w-28" />
+        <div className="mt-5 flex gap-3">
+          <SkeletonBlock className="h-[43px] w-[140px]" />
+          <SkeletonBlock className="h-[43px] flex-1" />
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          <SkeletonBlock className="h-14 rounded-[10px]" />
+          <SkeletonBlock className="h-14 rounded-[10px]" />
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-4 border-t border-[#ebebeb] pt-4">
+          <SkeletonBlock className="h-9" />
+          <SkeletonBlock className="h-9" />
+          <SkeletonBlock className="h-9" />
+          <SkeletonBlock className="h-9" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FulfillmentOption({
+  selected,
+  label,
+  icon,
+  onSelect,
+}: {
+  selected: boolean;
+  label: string;
+  icon: React.ReactNode;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onSelect}
+      className={cn(
+        "flex items-center gap-3 rounded-[10px] border px-3 py-3 text-left text-[14px] font-medium text-[#111111] transition-colors duration-200 ease-out",
+        selected ? "border-[#fe7e48] bg-[#fff4ee]" : "border-[#ebebeb] bg-white hover:border-[#fe7e48]/50",
+      )}
+    >
+      <span className="inline-flex size-8 items-center justify-center rounded-full bg-[#fe7e48]/10 text-[#fe7e48]">
+        {icon}
+      </span>
+      {label}
+    </button>
+  );
 }
 
 export function BookPreviewDialog({ bookId, onClose }: { bookId: string; onClose: () => void }) {
@@ -90,9 +177,11 @@ export function BookPreviewDialog({ bookId, onClose }: { bookId: string; onClose
   const stock = book?.stockQuantity ?? 0;
   const pickupCount = book?.pickupAllocations.filter((allocation) => allocation.enabled).length ?? 0;
   const description = book?.description.trim() || book?.shortDescription || "";
+  const outOfStock = stock <= 0;
+  const hasFulfillmentOptions = Boolean(book?.physicalDeliveryAvailable || book?.pickupAvailable);
 
   async function addToCart() {
-    if (!book || stock <= 0) return;
+    if (!book || outOfStock) return;
     setAdding(true);
     setCartMessage("");
     const result = await addItem(book.id, quantity);
@@ -107,11 +196,17 @@ export function BookPreviewDialog({ bookId, onClose }: { bookId: string; onClose
     setImageIndex(wrapped);
   }
 
+  function addToCartLabel() {
+    if (outOfStock) return "Out of stock";
+    if (adding) return "Adding...";
+    return "Add to Cart";
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
       <button
         type="button"
-        className="absolute inset-0 bg-black/45"
+        className="absolute inset-0 animate-in bg-black/45 duration-300 fade-in-0"
         aria-label="Close book preview"
         onClick={onClose}
       />
@@ -119,41 +214,43 @@ export function BookPreviewDialog({ bookId, onClose }: { bookId: string; onClose
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex max-h-[92vh] w-full max-w-[920px] flex-col overflow-hidden rounded-[28px] bg-white shadow-[0_24px_70px_rgba(17,24,22,0.28)]"
+        aria-busy={loading}
+        className="relative flex max-h-[92vh] w-full max-w-[920px] animate-in flex-col overflow-hidden rounded-[20px] bg-white shadow-[4px_4px_60px_rgba(0,0,0,0.18)] duration-300 fade-in-0 zoom-in-95 slide-in-from-bottom-4 motion-reduce:animate-none"
       >
-        <header className="flex items-center justify-between px-6 pt-5 pb-3 sm:px-7">
-          <h2 id={titleId} className="text-[22px] font-semibold text-[#1c1f24]">
+        <header className="flex items-center justify-between border-b border-[#ebebeb] px-6 py-4 sm:px-7">
+          <h2 id={titleId} className="flex items-center gap-2.5 font-serif text-[24px] font-bold text-[#111111]">
             Book Preview
+            {loading ? <LoaderCircle className="size-5 animate-spin text-[#fe7e48]" aria-label="Loading" /> : null}
           </h2>
           <button
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="inline-flex size-9 items-center justify-center rounded-full text-[#1c1f24] hover:bg-[#f4f5f9]"
+            className="inline-flex size-9 items-center justify-center rounded-full text-[#111111] transition-colors hover:bg-[#f5f6fa]"
           >
             <X className="size-5" strokeWidth={1.75} />
           </button>
         </header>
 
-        <div className="overflow-y-auto px-6 pb-6 sm:px-7">
-          {loading ? <p className="py-16 text-center text-sm text-[#8d939c]">Loading book...</p> : null}
-          {error ? <p className="py-16 text-center text-sm text-danger">{error}</p> : null}
+        <div className="overflow-y-auto px-6 py-6 sm:px-7">
+          {loading ? <BookPreviewSkeleton /> : null}
+          <AnimatedMessage message={error} className="py-16 text-center text-[14px] text-danger" />
           {book ? (
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+            <div className="grid animate-in items-start gap-6 duration-300 fade-in-0 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
               <div>
-                <div className="relative flex h-[340px] items-center justify-center rounded-[22px] bg-[#f3f5f8]">
+                <div className="relative flex h-[340px] items-center justify-center rounded-[10px] border border-[#ebebeb] bg-[#f5f6fa]">
                   {cover ? (
-                    <div className="relative h-[280px] w-[196px]">
+                    <div className="relative size-[280px]">
                       <Image
                         src={cover}
                         alt={book.title}
                         fill
-                        sizes="220px"
-                        className="object-contain drop-shadow-[0_16px_24px_rgba(20,24,40,0.18)]"
+                        sizes="280px"
+                        className="rounded-[6px] object-contain"
                       />
                     </div>
                   ) : (
-                    <p className="text-sm text-[#8d939c]">No cover image</p>
+                    <p className="text-sm text-[#666666]">No cover image</p>
                   )}
                   {covers.length > 1 ? (
                     <>
@@ -161,7 +258,7 @@ export function BookPreviewDialog({ bookId, onClose }: { bookId: string; onClose
                         type="button"
                         aria-label="Previous image"
                         onClick={() => showImage(imageIndex - 1)}
-                        className="absolute top-1/2 left-3 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#6d7480] shadow-[0_6px_16px_rgba(20,24,40,0.12)]"
+                        className="absolute top-1/2 left-3 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#ebebeb] bg-white text-[#111111]"
                       >
                         <ChevronLeft className="size-4" />
                       </button>
@@ -169,14 +266,14 @@ export function BookPreviewDialog({ bookId, onClose }: { bookId: string; onClose
                         type="button"
                         aria-label="Next image"
                         onClick={() => showImage(imageIndex + 1)}
-                        className="absolute top-1/2 right-3 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#6d7480] shadow-[0_6px_16px_rgba(20,24,40,0.12)]"
+                        className="absolute top-1/2 right-3 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-[#ebebeb] bg-white text-[#111111]"
                       >
                         <ChevronRight className="size-4" />
                       </button>
                     </>
                   ) : null}
                 </div>
-                {covers.length > 0 ? (
+                {covers.length > 1 ? (
                   <div className="mt-3 flex gap-3 overflow-x-auto">
                     {covers.map((src, index) => (
                       <button
@@ -185,11 +282,11 @@ export function BookPreviewDialog({ bookId, onClose }: { bookId: string; onClose
                         aria-label={`Show image ${index + 1}`}
                         onClick={() => setImageIndex(index)}
                         className={cn(
-                          "relative h-[84px] w-[64px] shrink-0 overflow-hidden rounded-lg bg-[#f3f5f8]",
-                          index === imageIndex ? "ring-2 ring-[#f47832]" : "ring-1 ring-[#e6e8ee]",
+                          "relative size-[72px] shrink-0 overflow-hidden rounded-[5px] bg-[#f5f6fa]",
+                          index === imageIndex ? "ring-2 ring-[#fe7e48]" : "ring-1 ring-[#ebebeb]",
                         )}
                       >
-                        <Image src={src} alt="" fill sizes="64px" className="object-contain" />
+                        <Image src={src} alt="" fill sizes="72px" className="object-contain" />
                       </button>
                     ))}
                   </div>
@@ -198,12 +295,14 @@ export function BookPreviewDialog({ bookId, onClose }: { bookId: string; onClose
 
               <div className="min-w-0 pt-1">
                 <StarRating />
-                <h3 className="mt-3 text-[28px] leading-tight font-semibold text-[#1c1f24]">{book.title}</h3>
+                <h3 className="mt-3 text-[26px] leading-[1.3] font-bold text-[#111111] sm:text-[28px]">{book.title}</h3>
                 {book.bestSeller ? (
-                  <p className="mt-2 text-[13px] font-semibold text-[#f47832]">Best seller</p>
+                  <p className="mt-2 inline-flex rounded-[5px] bg-[#fe7e48]/10 px-2 py-0.5 text-[12px] font-semibold text-[#fe7e48]">
+                    Best seller
+                  </p>
                 ) : null}
-                <p className="mt-3 text-[14px] leading-6 text-[#6d7480]">{description}</p>
-                <p className="mt-4 text-[22px] font-semibold text-brand">{naira(book.price)}</p>
+                <p className="mt-3 text-[15px] leading-[1.6] text-[#111111]/80">{description}</p>
+                <p className="mt-4 font-serif text-[24px] font-bold text-brand">{naira(book.price)}</p>
 
                 <div className="mt-4 flex flex-wrap items-center gap-3">
                   <div className="flex items-center gap-2">
@@ -212,101 +311,83 @@ export function BookPreviewDialog({ bookId, onClose }: { bookId: string; onClose
                       aria-label="Decrease quantity"
                       disabled={quantity <= 1}
                       onClick={() => setQuantity((current) => Math.max(1, current - 1))}
-                      className="inline-flex size-10 items-center justify-center rounded-xl bg-[#fde8dc] text-[#c46a45] disabled:opacity-40"
+                      className={cn(quantityButton, "bg-[#fe7e48]/10 text-[#fe7e48] hover:bg-[#fe7e48]/20")}
                     >
                       <Minus className="size-4" />
                     </button>
-                    <span className="w-6 text-center text-[15px] font-semibold text-[#1c1f24]">{quantity}</span>
+                    <span className="w-7 text-center text-[16px] font-semibold text-[#111111]">{quantity}</span>
                     <button
                       type="button"
                       aria-label="Increase quantity"
                       disabled={stock > 0 && quantity >= stock}
                       onClick={() => setQuantity((current) => current + 1)}
-                      className="inline-flex size-10 items-center justify-center rounded-xl bg-[#f47832] text-white disabled:opacity-40"
+                      className={cn(quantityButton, "bg-[#fe7e48] text-white hover:bg-[#ef6d36]")}
                     >
                       <Plus className="size-4" />
                     </button>
                   </div>
                   <button
                     type="button"
-                    disabled={stock <= 0 || adding}
+                    disabled={outOfStock || adding}
                     onClick={addToCart}
-                    className="inline-flex h-10 min-w-[180px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#f47832] px-5 text-[14px] font-medium text-white hover:bg-[#e56d28] disabled:opacity-50"
+                    className={cn(orangeButton, "min-w-[180px] flex-1")}
                   >
-                    <ShoppingCart className="size-4" strokeWidth={1.75} />
-                    {stock <= 0 ? "Out of stock" : adding ? "Adding..." : "Add to Cart"}
+                    {adding ? (
+                      <LoaderCircle className="size-4 animate-spin" strokeWidth={2} />
+                    ) : (
+                      <ShoppingCart className="size-4" strokeWidth={1.75} />
+                    )}
+                    {addToCartLabel()}
                   </button>
                 </div>
-                {cartMessage ? (
-                  <CartAuthMessage
-                    message={cartMessage}
-                    className={`mt-2 text-[13px] ${cartError ? "text-danger" : "text-brand"}`}
-                  />
-                ) : null}
+                <CartAuthMessage
+                  message={cartMessage}
+                  className={cn("mt-3 text-[13px]", cartError ? "text-danger" : "text-brand")}
+                />
 
-                {book.physicalDeliveryAvailable || book.pickupAvailable ? (
-                  <p className="mt-5 text-[14px] font-semibold text-[#1c1f24]">Delivery & Pickup</p>
+                {hasFulfillmentOptions ? (
+                  <p className="mt-6 text-[14px] font-semibold text-[#111111]">Delivery & Pickup</p>
                 ) : null}
                 <div className="mt-2.5 grid grid-cols-2 gap-3">
                   {book.physicalDeliveryAvailable ? (
-                    <button
-                      type="button"
-                      aria-pressed={fulfillment === "delivery"}
-                      onClick={() => setFulfillment("delivery")}
-                      className={cn(
-                        "flex items-center gap-2.5 rounded-2xl px-3 py-3 text-left text-[13.5px] font-medium text-[#1c1f24]",
-                        fulfillment === "delivery"
-                          ? "border border-[#f47832] bg-white"
-                          : "border border-transparent bg-[#f6f7f9]",
-                      )}
-                    >
-                      <span className="inline-flex size-8 items-center justify-center rounded-full bg-[#fff1ea] text-[#f47832]">
-                        <Truck className="size-4" />
-                      </span>
-                      Delivery
-                    </button>
+                    <FulfillmentOption
+                      selected={fulfillment === "delivery"}
+                      label="Delivery"
+                      icon={<Truck className="size-4" />}
+                      onSelect={() => setFulfillment("delivery")}
+                    />
                   ) : null}
                   {book.pickupAvailable ? (
-                    <button
-                      type="button"
-                      aria-pressed={fulfillment === "pickup"}
-                      onClick={() => setFulfillment("pickup")}
-                      className={cn(
-                        "flex items-center gap-2.5 rounded-2xl px-3 py-3 text-left text-[13.5px] font-medium text-[#1c1f24]",
-                        fulfillment === "pickup"
-                          ? "border border-[#f47832] bg-white"
-                          : "border border-transparent bg-[#f6f7f9]",
-                      )}
-                    >
-                      <span className="inline-flex size-8 items-center justify-center rounded-full bg-[#fff1ea] text-[#f47832]">
-                        <Store className="size-4" />
-                      </span>
-                      Pick Up
-                    </button>
+                    <FulfillmentOption
+                      selected={fulfillment === "pickup"}
+                      label="Pick Up"
+                      icon={<Store className="size-4" />}
+                      onSelect={() => setFulfillment("pickup")}
+                    />
                   ) : null}
                 </div>
                 {fulfillment === "pickup" && pickupCount > 0 ? (
-                  <p className="mt-2 text-[12.5px] text-[#8d939c]">
+                  <p className="mt-2 text-[12.5px] text-[#666666]">
                     Ready at {pickupCount} pickup {pickupCount === 1 ? "location" : "locations"}
                   </p>
                 ) : null}
 
-                <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-[#eef0f4] pt-4 text-[13px]">
+                <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 rounded-[10px] border border-[#ebebeb] bg-[#f5f6fa] p-4 text-[13px]">
                   <div>
-                    <dt className="text-[#8d939c]">Author</dt>
-                    <dd className="mt-0.5 font-semibold text-[#1c1f24]">{book.authorName}</dd>
+                    <dt className="text-[#666666]">Author</dt>
+                    <dd className="mt-0.5 font-semibold text-[#111111]">{book.authorName}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#8d939c]">Category</dt>
-                    <dd className="mt-0.5 font-semibold text-[#1c1f24]">{book.category?.name || "—"}</dd>
+                    <dt className="text-[#666666]">Category</dt>
+                    <dd className="mt-0.5 font-semibold text-[#111111]">{book.category?.name || "—"}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#8d939c]">Weight</dt>
-                    <dd className="mt-0.5 font-semibold text-[#1c1f24]">{weightLabel(book.weightInGrams)}</dd>
+                    <dt className="text-[#666666]">Weight</dt>
+                    <dd className="mt-0.5 font-semibold text-[#111111]">{weightLabel(book.weightInGrams)}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#8d939c]">In stock</dt>
-                    <dd className="mt-0.5 font-semibold text-[#1c1f24]">
+                    <dt className="text-[#666666]">In stock</dt>
+                    <dd className="mt-0.5 font-semibold text-[#111111]">
                       {stock > 0 ? `${stock} ${stock === 1 ? "copy" : "copies"}` : "Out of stock"}
                     </dd>
                   </div>

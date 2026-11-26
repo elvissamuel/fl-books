@@ -17,6 +17,7 @@ import {
   usePrivateTestimonial,
   usePrivateTestimonials,
 } from "@/features/testimonials/use-testimonials";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const pageSize = 7;
 
@@ -94,10 +95,8 @@ export function TestimonialsScreen({ embedded = false }: { embedded?: boolean })
         </div>
       </header>
 
-      {testimonials.error instanceof Error ? (
-        <p className="mb-3 text-sm text-danger">{testimonials.error.message}</p>
-      ) : null}
-      {actionError ? <p className="mb-3 text-sm text-danger">{actionError}</p> : null}
+      <AnimatedMessage message={testimonials.error?.message} className="mb-3 text-sm text-danger" />
+      <AnimatedMessage message={actionError} className="mb-3 text-sm text-danger" />
       {editRequestId && panel?.mode !== "edit" ? (
         <div
           role="status"

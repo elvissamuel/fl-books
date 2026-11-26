@@ -6,6 +6,7 @@ import { NotificationBell } from "@/components/notifications/notification-bell";
 import { BooksPagination, resultsLabel } from "@/components/books/books-pagination";
 import { GetInTouchTable, GetInTouchTableSkeleton } from "@/components/get-in-touch/get-in-touch-table";
 import { usePrivateGetInTouch } from "@/features/get-in-touch/use-get-in-touch";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const pageSize = 10;
 
@@ -45,9 +46,7 @@ export function GetInTouchScreen({ embedded = false }: { embedded?: boolean }) {
         />
       </label>
 
-      {messages.error instanceof Error ? (
-        <p className="mb-3 text-sm text-danger">{messages.error.message}</p>
-      ) : null}
+      <AnimatedMessage message={messages.error?.message} className="mb-3 text-sm text-danger" />
 
       {messages.isLoading ? (
         <GetInTouchTableSkeleton rows={pageSize} />

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { AuthBackground } from "@/components/auth/auth-background";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { CartButton } from "@/components/cart/cart-button";
+import { brandButton } from "@/components/landing/catalog-shared";
 import { MobileNavMenu } from "@/components/navigation/mobile-nav-menu";
 import { CustomerNotificationBell } from "@/components/notifications/customer-notification-bell";
 import { cn } from "@/lib/utils";
@@ -81,11 +82,25 @@ const slides: HeroSlide[] = [
   },
 ];
 
+function subscribeToScroll(onScroll: () => void) {
+  window.addEventListener("scroll", onScroll, { passive: true });
+  return () => window.removeEventListener("scroll", onScroll);
+}
+
+function isPageScrolled() {
+  return window.scrollY > 0;
+}
+
+function isPageScrolledOnServer() {
+  return false;
+}
+
 export function HeroSlideshow({ signedIn, pictureUrl = "" }: { signedIn: boolean; pictureUrl?: string }) {
   const [active, setActive] = useState(0);
   const [reduce, setReduce] = useState(false);
+  const pageScrolled = useSyncExternalStore(subscribeToScroll, isPageScrolled, isPageScrolledOnServer);
   const slide = slides[active];
-  const light = slide.ink === "light";
+  const light = slide.ink === "light" && !pageScrolled;
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -104,18 +119,14 @@ export function HeroSlideshow({ signedIn, pictureUrl = "" }: { signedIn: boolean
   }, [reduce]);
 
   return (
-    <section className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-[#0c0e10]">
-      <AuthBackground />
-      {slides.map((item, index) => (
-        <div
-          key={item.src}
-          className="absolute inset-0 transition-opacity duration-700 ease-out motion-reduce:transition-none"
-          style={{ backgroundColor: item.overlay, opacity: index === active ? 1 : 0 }}
-        />
-      ))}
-
-      <header className="relative z-20 flex items-center justify-between px-6 py-5 sm:px-10 lg:px-14">
-        <BrandMark tone={light ? "light" : "brand"} className="h-24 md:h-32" />
+    <>
+      <header
+        className={cn(
+          "fixed inset-x-0 top-0 z-40 flex h-[100px] items-center justify-between px-6 transition-colors duration-300 ease-out sm:px-10 lg:px-[60px]",
+          pageScrolled ? "bg-white shadow-[0_1px_0_#ebebeb]" : "bg-transparent",
+        )}
+      >
+        <BrandMark tone={light ? "light" : "brand"} trimmed />
         <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 md:flex" aria-label="Primary">
           {navLinks.map((link) => (
             <a
@@ -143,85 +154,91 @@ export function HeroSlideshow({ signedIn, pictureUrl = "" }: { signedIn: boolean
           {signedIn ? (
             <AccountMenu pictureUrl={pictureUrl} />
           ) : (
-            <a
-              href="/login"
-              className="inline-flex h-9 items-center rounded-md bg-brand px-4 text-[13px] font-medium text-white transition-colors duration-300 ease-out hover:bg-brand-hover"
-            >
+            <a href="/login" className={brandButton}>
               Sign In
             </a>
           )}
         </div>
       </header>
+      <section className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-[#0c0e10]">
+        <AuthBackground />
+        {slides.map((item, index) => (
+          <div
+            key={item.src}
+            className="absolute inset-0 transition-opacity duration-700 ease-out motion-reduce:transition-none"
+            style={{ backgroundColor: item.overlay, opacity: index === active ? 1 : 0 }}
+          />
+        ))}
 
-      <div className="relative z-10 grid w-full flex-1 items-center gap-8 px-6 pt-4 pb-14 sm:px-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-6 lg:px-14 lg:pb-10">
-        <div className="relative">
-          {slides.map((item, index) => {
-            const shown = index === active;
-            const pale = item.ink === "light";
-            return (
+        <div className="h-[100px] shrink-0" aria-hidden="true" />
+
+        <div className="relative z-10 grid w-full flex-1 items-center gap-8 px-6 pt-4 pb-14 sm:px-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-6 lg:px-[70px] lg:pb-10">
+          <div className="relative">
+            {slides.map((item, index) => {
+              const shown = index === active;
+              const pale = item.ink === "light";
+              return (
+                <div
+                  key={item.src}
+                  className={cn(
+                    "transition-all duration-700 ease-out motion-reduce:transition-none",
+                    shown ? "relative translate-y-0 opacity-100" : "pointer-events-none absolute inset-0 translate-y-3 opacity-0",
+                  )}
+                  aria-hidden={shown ? undefined : true}
+                  inert={shown ? undefined : true}
+                >
+                  <h1
+                    className={cn(
+                      "font-serif text-[34px] leading-[1.3] font-bold sm:text-[42px] lg:text-[50px] xl:text-[54px]",
+                      pale ? "text-white" : "text-[#1c1f24]",
+                    )}
+                  >
+                    {item.title}
+                  </h1>
+                  <p
+                    className={cn(
+                      "mt-5 max-w-[40rem] text-[18px] leading-[1.5] font-medium sm:text-[20px]",
+                      pale ? "text-white/75" : "text-[#5c6570]",
+                    )}
+                  >
+                    {item.body}
+                  </p>
+                  <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+                    <a href="#collection" className={brandButton}>
+                      Explore the Collection
+                    </a>
+                    <a
+                      href="#learn-more"
+                      className={cn(
+                        "inline-flex h-[43px] items-center font-button text-[16px] leading-[25px] font-medium transition-colors duration-300 ease-out",
+                        pale ? "text-white/90 hover:text-white" : "text-[#1c1f24] hover:text-black",
+                      )}
+                    >
+                      Learn More
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="relative ml-auto h-[280px] w-full max-w-[380px] sm:h-[360px] sm:max-w-[460px] lg:h-[min(76vh,680px)] lg:w-[calc(min(76vh,680px)*0.78)] lg:max-w-none">
+            {slides.map((item, index) => (
               <div
                 key={item.src}
                 className={cn(
-                  "transition-all duration-700 ease-out motion-reduce:transition-none",
-                  shown ? "relative translate-y-0 opacity-100" : "pointer-events-none absolute inset-0 translate-y-3 opacity-0",
+                  "absolute inset-0 transition-opacity duration-700 ease-out motion-reduce:transition-none",
+                  index === active ? "opacity-100" : "opacity-0",
                 )}
-                aria-hidden={shown ? undefined : true}
-                inert={shown ? undefined : true}
+                aria-hidden={index === active ? undefined : true}
               >
-                <h1
-                  className={cn(
-                    "text-[34px] leading-[1.12] font-semibold tracking-[-0.03em] sm:text-[42px] lg:text-[50px] xl:text-[54px]",
-                    pale ? "text-white" : "text-[#1c1f24]",
-                  )}
-                >
-                  {item.title}
-                </h1>
-                <p
-                  className={cn(
-                    "mt-5 max-w-[40rem] text-[18px] leading-8 sm:text-[20px] lg:text-[22px]",
-                    pale ? "text-white/75" : "text-[#5c6570]",
-                  )}
-                >
-                  {item.body}
-                </p>
-                <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-                  <a
-                    href="#collection"
-                    className="inline-flex h-10 items-center rounded-md bg-brand px-4 text-[13.5px] font-medium text-white transition-colors duration-300 ease-out hover:bg-brand-hover"
-                  >
-                    Explore the Collection
-                  </a>
-                  <a
-                    href="#learn-more"
-                    className={cn(
-                      "text-[13.5px] font-medium transition-colors duration-300 ease-out",
-                      pale ? "text-white/90 hover:text-white" : "text-[#1c1f24] hover:text-black",
-                    )}
-                  >
-                    Learn More
-                  </a>
-                </div>
+                <HeroBook slide={item} priority={index < 2} />
               </div>
-            );
-          })}
+            ))}
+          </div>
         </div>
-
-        <div className="relative ml-auto h-[280px] w-full max-w-[380px] sm:h-[360px] sm:max-w-[460px] lg:h-[min(76vh,680px)] lg:w-[calc(min(76vh,680px)*0.78)] lg:max-w-none">
-          {slides.map((item, index) => (
-            <div
-              key={item.src}
-              className={cn(
-                "absolute inset-0 transition-opacity duration-700 ease-out motion-reduce:transition-none",
-                index === active ? "opacity-100" : "opacity-0",
-              )}
-              aria-hidden={index === active ? undefined : true}
-            >
-              <HeroBook slide={item} priority={index < 2} />
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 

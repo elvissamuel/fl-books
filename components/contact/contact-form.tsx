@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { createPublicGetInTouch } from "@/infrastructure/get-in-touch/get-in-touch-actions";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const messageLimit = 200;
 
@@ -40,10 +41,10 @@ export function ContactForm() {
   return (
     <form
       onSubmit={submit}
-      className="w-full rounded-[18px] bg-white px-6 py-6 shadow-[0_10px_30px_rgba(20,24,40,0.06)] sm:px-7 sm:py-7"
+      className="w-full rounded-[16px] bg-white px-6 pt-8 pb-8 shadow-[4px_4px_250px_4px_rgba(0,0,0,0.1)] sm:px-8 sm:pt-10"
     >
-      <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#1c1f24]">Get In Touch With Us</h2>
-      <div className="mt-5 flex flex-col gap-4">
+      <h2 className="font-serif text-[26px] leading-[1.2] font-bold text-[#111111] sm:text-[32px]">Get In Touch With Us</h2>
+      <div className="mt-4 flex flex-col gap-4">
         <Field label="Name" id="contact-name">
           <input
             id="contact-name"
@@ -75,7 +76,7 @@ export function ContactForm() {
             name="subject"
             value={subject}
             onChange={(event) => setSubject(event.target.value)}
-            placeholder="Enter your email"
+            placeholder="Enter the subject"
             required
             className={inputClass}
           />
@@ -91,9 +92,9 @@ export function ContactForm() {
               maxLength={messageLimit}
               required
               rows={5}
-              className="min-h-[132px] w-full resize-none rounded-xl border border-[#e6e8ee] bg-white px-4 pt-3 pr-16 pb-8 text-[13.5px] text-[#1c1f24] outline-none placeholder:text-[#b0b6bf] focus:border-brand"
+              className="h-[160px] w-full resize-none rounded-[10px] border border-[#000052]/[0.09] bg-white px-4 pt-4 pr-16 pb-10 text-[14px] leading-[1.45] text-[#111111] outline-none placeholder:text-[#878787] focus:border-brand"
             />
-            <span className="pointer-events-none absolute right-4 bottom-3 text-[12px] text-[#b0b6bf]">
+            <span className="pointer-events-none absolute bottom-4 left-4 text-[16px] leading-[1.45] text-[#878787]">
               {message.length}/{messageLimit}
             </span>
           </div>
@@ -102,18 +103,18 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={pending}
-        className="mt-5 h-12 w-full rounded-lg bg-brand text-[14px] font-medium text-white hover:bg-brand-hover disabled:opacity-70"
+        className="mt-6 h-[43px] w-full rounded-[10px] bg-brand font-button text-[16px] leading-[25px] font-medium text-white transition-colors duration-300 ease-out hover:bg-brand-hover disabled:opacity-70"
       >
         {pending ? "Sending…" : "Lets Talk"}
       </button>
-      {notice ? <p className="mt-3 text-center text-[13px] text-brand">{notice}</p> : null}
-      {error ? <p className="mt-3 text-center text-[13px] text-danger">{error}</p> : null}
+      <AnimatedMessage message={notice} className="mt-3 text-center text-[13px] text-brand" />
+      <AnimatedMessage message={error} className="mt-3 text-center text-[13px] text-danger" />
     </form>
   );
 }
 
 const inputClass =
-  "h-11 w-full rounded-full border border-[#e6e8ee] bg-white px-4 text-[13.5px] text-[#1c1f24] outline-none placeholder:text-[#b0b6bf] focus:border-brand";
+  "h-[52px] w-full rounded-[10px] border border-[#000052]/[0.09] bg-white px-4 text-[14px] text-[#111111] outline-none placeholder:text-[#878787] focus:border-brand";
 
 function Field({
   id,
@@ -126,7 +127,7 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-[13px] text-[#8d939c]">
+      <label htmlFor={id} className="mb-1 block text-[16px] leading-[1.45] text-[#111111]">
         {label}
       </label>
       {children}

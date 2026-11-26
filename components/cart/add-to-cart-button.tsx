@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ShoppingCart } from "lucide-react";
+import { LoaderCircle, ShoppingCart } from "lucide-react";
 import { CartAuthMessage } from "@/components/cart/cart-auth-message";
 import { useCart } from "@/components/cart/cart-provider";
 
@@ -44,12 +44,14 @@ export function AddToCartButton({
         onClick={onClick}
         className={className}
       >
-        <ShoppingCart className="size-4" strokeWidth={1.75} />
+        {pending ? (
+          <LoaderCircle className="size-4 animate-spin" strokeWidth={2} />
+        ) : (
+          <ShoppingCart className="size-4" strokeWidth={1.75} />
+        )}
         {pending ? "Adding..." : added ? "Added" : label}
       </button>
-      {message ? (
-        <CartAuthMessage message={message} className="mt-1.5 text-center text-[12px] leading-4 text-danger" />
-      ) : null}
+      <CartAuthMessage message={message} className="mt-2 text-center text-[12px] leading-4 text-danger" />
     </div>
   );
 }

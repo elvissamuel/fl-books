@@ -12,6 +12,7 @@ import {
   useCreatePrivatePickupLocation,
   useUpdatePrivatePickupLocation,
 } from "@/features/pickup-stations/use-pickup-stations";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const controlClass =
   "h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-brand focus:ring-2 focus:ring-brand/15";
@@ -135,7 +136,7 @@ export function PickupLocationDialog({
             saveLocation();
           }}
         >
-          {formError ? <p className="text-sm text-danger">{formError}</p> : null}
+          <AnimatedMessage message={formError} className="text-sm text-danger" />
           <Field id="location-name" label="Location name">
             <input id="location-name" value={locationName} onChange={(event) => setLocationName(event.target.value)} className={controlClass} />
           </Field>

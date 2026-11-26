@@ -4,6 +4,10 @@ export const bookPublicationStatuses = ["DRAFT", "AVAILABLE", "NOT_AVAILABLE", "
 
 export type BookPublicationStatus = (typeof bookPublicationStatuses)[number];
 
+export const bookStockLevels = ["OUT_OF_STOCK", "LOW", "MEDIUM", "HIGH"] as const;
+
+export type BookStockLevel = (typeof bookStockLevels)[number];
+
 export type BookListQuery = {
   page: number;
   size: number;
@@ -12,6 +16,7 @@ export type BookListQuery = {
   status?: BookPublicationStatus;
   minStock?: number;
   maxStock?: number;
+  stockLevel?: BookStockLevel;
   minPrice?: number;
   maxPrice?: number;
   minWeightInGrams?: number;

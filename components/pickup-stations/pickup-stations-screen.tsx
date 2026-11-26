@@ -41,6 +41,7 @@ import {
   useUpdatePrivatePickupLocationStatus,
 } from "@/features/pickup-stations/use-pickup-stations";
 import { cn } from "@/lib/utils";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const pickupPageSize = 10;
 const outletPageSize = 6;
@@ -94,6 +95,7 @@ export function PickupStationsScreen() {
   const [actionError, setActionError] = useState("");
   const status = apiStatus(filter);
   const pickup = tab === "pickup";
+  const searchLabel = pickup ? "Search pickup locations" : "Search delivery outlets";
   const editLocation = usePrivatePickupLocation(editLocationRequestId);
   const editOutlet = usePrivateDeliveryOutlet(editOutletRequestId);
   const stations = usePrivatePickupLocations(
@@ -253,7 +255,7 @@ export function PickupStationsScreen() {
 
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <label className="relative block w-full max-w-[280px]">
-          <span className="sr-only">Search books</span>
+          <span className="sr-only">{searchLabel}</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400" />
           <input
             value={search}
@@ -261,7 +263,7 @@ export function PickupStationsScreen() {
               setSearch(event.target.value);
               resetPage();
             }}
-            placeholder="Search books"
+            placeholder={searchLabel}
             className="h-10 w-full rounded-full border border-neutral-200 bg-white pr-4 pl-9 text-sm text-neutral-800 outline-none placeholder:text-neutral-400 focus:border-brand focus:ring-2 focus:ring-brand/15"
           />
         </label>
@@ -291,10 +293,8 @@ export function PickupStationsScreen() {
         </div>
       </div>
 
-      {activeQuery.error instanceof Error ? (
-        <p className="mb-3 text-sm text-danger">{activeQuery.error.message}</p>
-      ) : null}
-      {actionError ? <p className="mb-3 text-sm text-danger">{actionError}</p> : null}
+      <AnimatedMessage message={activeQuery.error?.message} className="mb-3 text-sm text-danger" />
+      <AnimatedMessage message={actionError} className="mb-3 text-sm text-danger" />
       {editLocationRequestId && !editingLocation ? (
         <div
           role="status"

@@ -92,16 +92,16 @@ export function VerifyPaymentScreen() {
       {status === "checking" ? <p className="text-[15px] text-[#6d7480]">{message}</p> : null}
       {status === "error" ? (
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/40 px-4">
-          <div className="w-full max-w-[420px] rounded-2xl bg-white px-8 py-10 text-center shadow-[0_16px_50px_rgba(0,0,0,0.16)]">
+          <div className="w-full max-w-[420px] rounded-[10px] bg-white px-8 py-10 text-center shadow-[0_16px_50px_rgba(0,0,0,0.16)]">
             <span className="mx-auto inline-flex size-16 items-center justify-center rounded-full bg-[#fff1f1] text-[#e35d6a]">
               <X className="size-7" strokeWidth={2.25} />
             </span>
-            <h1 className="mt-5 text-[22px] font-semibold text-[#1c1f24]">Payment Failed</h1>
+            <h1 className="mt-5 font-serif text-[24px] font-bold text-[#1c1f24]">Payment Failed</h1>
             <p className="mt-2 text-[14px] leading-6 text-[#6d7480]">{message}</p>
             {reference ? <p className="mt-3 text-[13px] text-[#8d939c]">Reference {reference}</p> : null}
             <a
               href="/checkout"
-              className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#f47832] text-[14px] font-medium text-white hover:bg-[#e56d28]"
+              className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-[5px] bg-[#fe7e48] font-button text-[16px] font-medium text-white hover:bg-[#ef6d36]"
             >
               Back to Checkout
             </a>
@@ -110,16 +110,16 @@ export function VerifyPaymentScreen() {
       ) : null}
       {status === "success" ? (
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/40 px-4">
-          <div className="w-full max-w-[420px] rounded-2xl bg-white px-8 py-10 text-center shadow-[0_16px_50px_rgba(0,0,0,0.16)]">
-            <span className="mx-auto inline-flex size-16 items-center justify-center rounded-full bg-[#fff1ea] text-[#f47832]">
+          <div className="w-full max-w-[420px] rounded-[10px] bg-white px-8 py-10 text-center shadow-[0_16px_50px_rgba(0,0,0,0.16)]">
+            <span className="mx-auto inline-flex size-16 items-center justify-center rounded-full bg-[#fff1ea] text-[#fe7e48]">
               <Check className="size-7" strokeWidth={2.25} />
             </span>
-            <h1 className="mt-5 text-[22px] font-semibold text-[#1c1f24]">Payment Successful</h1>
+            <h1 className="mt-5 font-serif text-[24px] font-bold text-[#1c1f24]">Payment Successful</h1>
             <p className="mt-2 text-[14px] leading-6 text-[#6d7480]">{message}</p>
             {reference ? <p className="mt-3 text-[13px] text-[#8d939c]">Reference {reference}</p> : null}
             <a
               href="/"
-              className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#f47832] text-[14px] font-medium text-white hover:bg-[#e56d28]"
+              className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-[5px] bg-[#fe7e48] font-button text-[16px] font-medium text-white hover:bg-[#ef6d36]"
             >
               Continue Shopping
             </a>

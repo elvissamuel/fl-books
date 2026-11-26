@@ -11,9 +11,11 @@ import { BooksTable, BooksTableSkeleton } from "@/components/books/books-table";
 import { CategoriesTable, CategoriesTableSkeleton } from "@/components/books/categories-table";
 import { CategoryAddedDialog } from "@/components/books/category-added-dialog";
 import { CategoryDialog } from "@/components/books/category-dialog";
+import { filterPillClassName, StockFilterPopover } from "@/components/books/stock-filter-popover";
 import { Button } from "@/components/ui/button";
 import type { BookCategory } from "@/core/book-categories/category";
 import type { BookListQuery } from "@/core/books/private-api";
+import { hasStockLimits, type StockFilter } from "@/core/books/stock-filter";
 import type { BookListFilter } from "@/core/books/types";
 import {
   useCreatePrivateBookCategory,
@@ -24,6 +26,7 @@ import {
 import { booksKeys } from "@/features/books/query-keys";
 import { useDeletePrivateBook, usePrivateBooks } from "@/features/books/use-books";
 import { cn } from "@/lib/utils";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const pageSize = 10;
 
@@ -36,21 +39,32 @@ type BooksTab = (typeof tabs)[number]["id"];
 
 const filters: { id: BookListFilter; label: string }[] = [
   { id: "all", label: "All" },
-  { id: "stock", label: "Stock" },
   { id: "price", label: "Price" },
   { id: "weight", label: "Weight" },
   { id: "active", label: "Active" },
   { id: "inactive", label: "Inactive" },
 ];
 
-function bookQuery(page: number, search: string, filter: BookListFilter): BookListQuery {
-  const query: BookListQuery = { page, size: pageSize, search };
+function stockQuery(stockFilter: StockFilter | null): Partial<BookListQuery> {
+  if (!stockFilter) return {};
+  return {
+    stockLevel: stockFilter.level,
+    minStock: stockFilter.minStock,
+    maxStock: stockFilter.maxStock,
+    sortBy: "stockQuantity",
+    direction: stockFilter.order,
+  };
+}
+
+function bookQuery(
+  page: number,
+  search: string,
+  filter: BookListFilter,
+  stockFilter: StockFilter | null,
+): BookListQuery {
+  const query: BookListQuery = { page, size: pageSize, search, ...stockQuery(stockFilter) };
   if (filter === "active") query.active = true;
   if (filter === "inactive") query.active = false;
-  if (filter === "stock") {
-    query.sortBy = "stockQuantity";
-    query.direction = "DESC";
-  }
   if (filter === "price") {
     query.sortBy = "price";
     query.direction = "DESC";
@@ -67,6 +81,7 @@ export function BooksScreen() {
   const [tab, setTab] = useState<BooksTab>("books");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<BookListFilter>("all");
+  const [stockFilter, setStockFilter] = useState<StockFilter | null>(null);
   const [page, setPage] = useState(1);
   const [categoryPage, setCategoryPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -79,7 +94,7 @@ export function BooksScreen() {
   const [published, setPublished] = useState(false);
   const [categoryAdded, setCategoryAdded] = useState(false);
   const [actionError, setActionError] = useState("");
-  const books = usePrivateBooks(bookQuery(page, search, filter));
+  const books = usePrivateBooks(bookQuery(page, search, filter, stockFilter));
   const categories = usePrivateBookCategories(
     { page: categoryPage, size: pageSize, search },
     tab === "categories",
@@ -93,6 +108,7 @@ export function BooksScreen() {
   const categoryPageData = categories.data;
   const categoryRows = Array.isArray(categoryPageData?.data) ? categoryPageData.data : [];
   const categoryPending = createCategory.isPending || updateCategory.isPending;
+  const searchLabel = tab === "categories" ? "Search categories" : "Search books";
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: booksKeys.all });
@@ -105,10 +121,31 @@ export function BooksScreen() {
     setSelectedIds([]);
   }
 
-  function updateFilter(next: BookListFilter) {
-    setFilter(next);
+  function showFirstPage() {
     setPage(1);
     setSelectedIds([]);
+  }
+
+  function updateFilter(next: BookListFilter) {
+    const showsEveryBook = next === "all";
+    const choosesAnotherOrder = next === "price" || next === "weight";
+    const onlyOrdersByStock = stockFilter !== null && !hasStockLimits(stockFilter);
+
+    if (showsEveryBook || (choosesAnotherOrder && onlyOrdersByStock)) {
+      setStockFilter(null);
+    }
+    setFilter(next);
+    showFirstPage();
+  }
+
+  function updateStockFilter(next: StockFilter | null) {
+    const replacesCurrentOrder = next !== null && (filter === "price" || filter === "weight");
+
+    if (replacesCurrentOrder) {
+      setFilter("all");
+    }
+    setStockFilter(next);
+    showFirstPage();
   }
 
   return (
@@ -162,47 +199,40 @@ export function BooksScreen() {
 
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <label className="relative block w-full max-w-[280px]">
-          <span className="sr-only">{tab === "categories" ? "Search Category" : "Search books"}</span>
+          <span className="sr-only">{searchLabel}</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400" />
           <input
             value={search}
             onChange={(event) => updateSearch(event.target.value)}
-            placeholder={tab === "categories" ? "Search Category" : "Search books"}
+            placeholder={searchLabel}
             className="h-10 w-full rounded-full border border-neutral-200 bg-white pr-4 pl-9 text-sm text-neutral-800 outline-none placeholder:text-neutral-400 focus:border-brand focus:ring-2 focus:ring-brand/15"
           />
         </label>
         {tab === "books" ? (
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter books">
           {filters.map((option) => {
-            const selected = option.id === filter;
+            const allIsNarrowedByStock = option.id === "all" && stockFilter !== null;
+            const selected = option.id === filter && !allIsNarrowedByStock;
             return (
               <button
                 key={option.id}
                 type="button"
                 aria-pressed={selected}
                 onClick={() => updateFilter(option.id)}
-                className={cn(
-                  "h-8 rounded-full border px-3 text-xs font-medium",
-                  selected
-                    ? "border-brand bg-white text-brand"
-                    : "border-neutral-200 bg-white text-neutral-500 hover:bg-neutral-50",
-                )}
+                className={filterPillClassName(selected)}
               >
                 {option.label}
               </button>
             );
           })}
+          <StockFilterPopover appliedFilter={stockFilter} onChange={updateStockFilter} />
         </div>
         ) : null}
       </div>
 
-      {tab === "books" && books.error instanceof Error ? (
-        <p className="mb-3 text-sm text-danger">{books.error.message}</p>
-      ) : null}
-      {tab === "categories" && categories.error instanceof Error ? (
-        <p className="mb-3 text-sm text-danger">{categories.error.message}</p>
-      ) : null}
-      {actionError ? <p className="mb-3 text-sm text-danger">{actionError}</p> : null}
+      <AnimatedMessage message={tab === "books" ? books.error?.message : ""} className="mb-3 text-sm text-danger" />
+      <AnimatedMessage message={tab === "categories" ? categories.error?.message : ""} className="mb-3 text-sm text-danger" />
+      <AnimatedMessage message={actionError} className="mb-3 text-sm text-danger" />
       {tab === "books" ? (
         books.isLoading ? (
           <BooksTableSkeleton />

@@ -14,6 +14,7 @@ import {
   useUpdatePrivateDeliveryOutlet,
 } from "@/features/pickup-stations/use-pickup-stations";
 import { cn } from "@/lib/utils";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 type CountryCode = ShippingCountry["code"];
 
@@ -200,7 +201,7 @@ export function AddDeliveryOutletDialog({
             saveOutlet();
           }}
         >
-          {formError ? <p className="text-sm text-danger">{formError}</p> : null}
+          <AnimatedMessage message={formError} className="text-sm text-danger" />
           <Field id="outlet-name" label="Delivery Outlet Name">
             <input
               id="outlet-name"

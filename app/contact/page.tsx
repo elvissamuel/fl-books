@@ -3,9 +3,11 @@ import Image from "next/image";
 import { ContactForm } from "@/components/contact/contact-form";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { StoreHeader } from "@/components/catalog/store-header";
-import { catalogCanvas } from "@/components/landing/catalog-shared";
+import { catalogCanvas, sectionPadding } from "@/components/landing/catalog-shared";
 import { LandingFooter } from "@/components/landing/landing-footer";
-import { ptSerif } from "@/lib/public-font";
+import { inter, ptSerif, spaceGrotesk } from "@/lib/public-font";
+
+const contactPageFonts = `${inter.className} ${ptSerif.variable} ${spaceGrotesk.variable}`;
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -14,9 +16,9 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <CartProvider>
-      <main className={ptSerif.className} style={{ backgroundColor: catalogCanvas }}>
-        <StoreHeader active="Contact Us" />
-        <section className="relative isolate h-[220px] overflow-hidden bg-[#101114] sm:h-[280px]" aria-label="Contact Us">
+      <main className={contactPageFonts} style={{ backgroundColor: catalogCanvas }}>
+        <StoreHeader active="Contact Us" sticky />
+        <section className="relative isolate h-[280px] overflow-hidden bg-[#101114] sm:h-[360px] lg:h-[450px]" aria-label="Contact Us">
           <img
             src="/animo-wheel-carousel-720p.gif"
             alt=""
@@ -24,12 +26,12 @@ export default function ContactPage() {
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
           <div className="absolute inset-0 bg-black/50" />
-          <h1 className="relative z-10 flex h-full items-center justify-center px-6 text-center text-[40px] font-bold tracking-[0.08em] text-white uppercase drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] sm:text-[56px]">
+          <h1 className="relative z-10 flex h-full items-center justify-center px-6 text-center font-serif text-[48px] leading-[1.5] font-bold text-white sm:text-[72px] lg:text-[100px]">
             Contact Us
           </h1>
         </section>
-        <section className="mx-auto grid max-w-[1080px] items-center gap-10 px-6 py-12 sm:px-10 lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-14 lg:py-16">
-          <div className="relative mx-auto w-full max-w-[460px]">
+        <section className={`grid items-center gap-10 bg-white py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,655px)] lg:gap-14 lg:py-[68px] ${sectionPadding}`}>
+          <div className="relative mx-auto w-full max-w-[680px]">
             <Image
               src="/contact-img-1.png"
               alt="Let's talk!"

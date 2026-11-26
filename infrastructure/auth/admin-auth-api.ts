@@ -5,6 +5,7 @@ import { apiJson } from "@/infrastructure/http/api-client";
 
 export const adminAuthEndpoints = {
   login: "/api/v1/admin/public/login",
+  completePasswordSetup: "/api/v1/admin/public/complete-password-setup",
   create: "/api/v1/admin/private/create",
   forgotPassword: "/api/v1/admin/auth/public/forgot-password",
   resetPassword: "/api/v1/admin/auth/public/reset-password",
@@ -52,6 +53,13 @@ export const adminAuthApi: AdminAuthApi = {
 
   resetPassword(request) {
     return apiJson(adminAuthEndpoints.resetPassword, {
+      method: "POST",
+      body: JSON.stringify(request),
+    });
+  },
+
+  completePasswordSetup(request) {
+    return apiJson(adminAuthEndpoints.completePasswordSetup, {
       method: "POST",
       body: JSON.stringify(request),
     });

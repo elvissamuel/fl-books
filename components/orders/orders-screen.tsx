@@ -14,6 +14,7 @@ import {
 } from "@/core/orders/private-api";
 import { usePrivateOrders } from "@/features/orders/use-orders";
 import { cn } from "@/lib/utils";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const pageSize = 10;
 
@@ -138,9 +139,7 @@ export function OrdersScreen() {
         </div>
       </div>
 
-      {orders.error instanceof Error ? (
-        <p className="mb-3 text-sm text-danger">{orders.error.message}</p>
-      ) : null}
+      <AnimatedMessage message={orders.error?.message} className="mb-3 text-sm text-danger" />
 
       {orders.isLoading ? (
         <OrdersTableSkeleton rows={pageSize} />

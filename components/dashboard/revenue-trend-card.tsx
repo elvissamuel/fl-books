@@ -78,71 +78,73 @@ export function RevenueTrendCard({
           </div>
         </CardAction>
       </CardHeader>
-      <CardContent className="pt-0">
+      <CardContent className="flex flex-1 flex-col pt-0">
         {trend.points.length > 0 ? (
-          <ChartContainer
-            config={chartConfig}
-            initialDimension={{ width: 640, height: 260 }}
-            className="aspect-auto h-[268px] w-full"
-          >
-            <LineChart data={trend.points} margin={{ top: 46, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid vertical={false} stroke="#ececec" strokeDasharray="4 4" />
-              <XAxis
-                dataKey="label"
-                axisLine={false}
-                tickLine={false}
-                tickMargin={10}
-                tick={{ fontSize: 11, fill: "#9ca3af" }}
-              />
-              <YAxis
-                axisLine={false}
-                tickLine={false}
-                width={42}
-                domain={axis.domain}
-                ticks={axis.ticks}
-                tickFormatter={formatAxis}
-                tick={{ fontSize: 11, fill: "#9ca3af" }}
-              />
-              {highlight ? (
-                <ReferenceLine
-                  segment={[
-                    { x: highlight.label, y: highlight.revenue },
-                    { x: highlight.label, y: axis.floor },
-                  ]}
-                  stroke="#e5e7eb"
-                  strokeWidth={1}
+          <div className="relative min-h-[200px] flex-1">
+            <ChartContainer
+              config={chartConfig}
+              initialDimension={{ width: 640, height: 260 }}
+              className="absolute inset-0 aspect-auto"
+            >
+              <LineChart data={trend.points} margin={{ top: 46, right: 8, left: 0, bottom: 0 }}>
+                <CartesianGrid vertical={false} stroke="#ececec" strokeDasharray="4 4" />
+                <XAxis
+                  dataKey="label"
+                  axisLine={false}
+                  tickLine={false}
+                  tickMargin={10}
+                  tick={{ fontSize: 11, fill: "#9ca3af" }}
                 />
-              ) : null}
-              <Line
-                type="monotone"
-                dataKey="revenue"
-                stroke="var(--color-revenue)"
-                strokeWidth={2}
-                dot={false}
-                activeDot={false}
-                isAnimationActive={false}
-              />
-              {highlight ? (
-                <ReferenceDot
-                  x={highlight.label}
-                  y={highlight.revenue}
-                  r={5}
-                  fill="#ffffff"
-                  stroke="#3caf6e"
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  width={42}
+                  domain={axis.domain}
+                  ticks={axis.ticks}
+                  tickFormatter={formatAxis}
+                  tick={{ fontSize: 11, fill: "#9ca3af" }}
+                />
+                {highlight ? (
+                  <ReferenceLine
+                    segment={[
+                      { x: highlight.label, y: highlight.revenue },
+                      { x: highlight.label, y: axis.floor },
+                    ]}
+                    stroke="#e5e7eb"
+                    strokeWidth={1}
+                  />
+                ) : null}
+                <Line
+                  type="monotone"
+                  dataKey="revenue"
+                  stroke="var(--color-revenue)"
                   strokeWidth={2}
-                  label={(props: { viewBox?: { x?: number; y?: number } }) => (
-                    <PeakCallout
-                      viewBox={props.viewBox}
-                      value={formatNaira(highlight.revenue)}
-                      caption={highlight.tooltipLabel ?? highlight.label}
-                    />
-                  )}
+                  dot={false}
+                  activeDot={false}
+                  isAnimationActive={false}
                 />
-              ) : null}
-            </LineChart>
-          </ChartContainer>
+                {highlight ? (
+                  <ReferenceDot
+                    x={highlight.label}
+                    y={highlight.revenue}
+                    r={5}
+                    fill="#ffffff"
+                    stroke="#3caf6e"
+                    strokeWidth={2}
+                    label={(props: { viewBox?: { x?: number; y?: number } }) => (
+                      <PeakCallout
+                        viewBox={props.viewBox}
+                        value={formatNaira(highlight.revenue)}
+                        caption={highlight.tooltipLabel ?? highlight.label}
+                      />
+                    )}
+                  />
+                ) : null}
+              </LineChart>
+            </ChartContainer>
+          </div>
         ) : (
-          <p className="flex h-[268px] items-center justify-center text-sm text-neutral-500">
+          <p className="flex min-h-[200px] flex-1 items-center justify-center text-sm text-neutral-500">
             No revenue in this period.
           </p>
         )}

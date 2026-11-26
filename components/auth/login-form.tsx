@@ -3,7 +3,9 @@
 import { useActionState, useState } from "react";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { loginAdmin } from "@/app/admin/login/actions";
+import { InitialPasswordForm } from "@/components/auth/initial-password-form";
 import { initialLoginState } from "@/core/auth/types";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const inputClass =
   "h-11 w-full rounded-lg border border-[#e4e7ec] pr-10 pl-10 text-[14px] text-[#1c1f24] outline-none placeholder:text-[#98a2b3] focus:border-brand";
@@ -12,10 +14,27 @@ export function LoginForm() {
   const [state, formAction, pending] = useActionState(loginAdmin, initialLoginState);
   const [showPassword, setShowPassword] = useState(false);
   const [notice, setNotice] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [setupDismissed, setSetupDismissed] = useState(false);
+  const showPasswordSetup = Boolean(state.passwordSetupRequired) && !setupDismissed;
+
+  if (showPasswordSetup) {
+    return (
+      <InitialPasswordForm onBackToSignIn={() => setSetupDismissed(true)} />
+    );
+  }
 
   return (
-    <form action={formAction} className="px-7 py-7 sm:px-8 sm:py-8" noValidate>
-      <h1 className="text-[22px] font-semibold text-[#1c1f24]">Sign In</h1>
+    <form
+      action={(formData) => {
+        setSetupDismissed(false);
+        formAction(formData);
+      }}
+      className="px-7 py-7 sm:px-8 sm:py-8"
+      noValidate
+    >
+      <h1 className="font-serif text-[22px] font-bold text-[#1c1f24]">Sign In</h1>
 
       <div className="mt-5 space-y-4">
         <label className="block">
@@ -27,15 +46,15 @@ export function LoginForm() {
               name="email"
               type="email"
               autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
               required
               placeholder="Enter your email"
               className={inputClass}
               aria-invalid={state.fieldErrors.email ? true : undefined}
             />
           </span>
-          {state.fieldErrors.email ? (
-            <span className="mt-1 block text-[13px] text-danger">{state.fieldErrors.email}</span>
-          ) : null}
+          <AnimatedMessage message={state.fieldErrors.email} className="mt-1 block text-[13px] text-danger" />
         </label>
 
         <label className="block">
@@ -48,6 +67,8 @@ export function LoginForm() {
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
               placeholder="Enter your password"
               className={inputClass}
               aria-invalid={state.fieldErrors.password ? true : undefined}
@@ -61,9 +82,7 @@ export function LoginForm() {
               {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
           </span>
-          {state.fieldErrors.password ? (
-            <span className="mt-1 block text-[13px] text-danger">{state.fieldErrors.password}</span>
-          ) : null}
+          <AnimatedMessage message={state.fieldErrors.password} className="mt-1 block text-[13px] text-danger" />
         </label>
 
         <div className="flex justify-end">
@@ -77,17 +96,13 @@ export function LoginForm() {
         </div>
       </div>
 
-      {state.message || notice ? (
-        <p className="mt-3 text-[13px] text-danger" role="alert">
-          {state.message || notice}
-        </p>
-      ) : null}
+      <AnimatedMessage message={state.message || notice} className="mt-3 text-[13px] text-danger" />
 
       <button
         type="submit"
         disabled={pending}
         aria-busy={pending}
-        className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-lg bg-brand text-[14px] font-medium text-white hover:bg-brand-hover disabled:opacity-70"
+        className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-lg bg-brand font-button text-[14px] font-medium text-white hover:bg-brand-hover disabled:opacity-70"
       >
         {pending ? "Please wait..." : "Sign In"}
       </button>

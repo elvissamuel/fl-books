@@ -55,7 +55,6 @@ export type BookDraft = {
   inStorePickup: boolean;
   deliveryDispatch: boolean;
   bulkPurchaseAvailable: boolean;
-  inventoryLimit: string;
   allocations: PickupAllocation[];
 };
 

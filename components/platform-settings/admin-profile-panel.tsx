@@ -4,7 +4,8 @@ import { useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import type { AdminProfile } from "@/core/platform-settings/types";
 import { useUploadPrivateFile } from "@/features/files/use-files";
-import { cn } from "@/lib/utils";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
+import { SettingToggle } from "@/components/platform-settings/setting-toggle";
 
 const fieldClass =
   "h-11 w-full rounded-lg bg-[#f4f5f6] px-3 text-sm text-neutral-800 outline-none placeholder:text-neutral-400";
@@ -68,7 +69,7 @@ export function AdminProfilePanel({
           onChange={(event) => choosePicture(event.target.files?.[0])}
         />
       </div>
-      {pictureError ? <p className="mt-2 text-sm text-danger">{pictureError}</p> : null}
+      <AnimatedMessage message={pictureError} className="mt-2 text-sm text-danger" />
 
       <div className="mt-5 space-y-4">
         <Field label="First Name">
@@ -112,13 +113,13 @@ export function AdminProfilePanel({
 
       <h2 className="mt-6 text-[15px] font-semibold text-neutral-950">Notification Preference</h2>
       <div className="mt-3 space-y-3">
-        <Preference
+        <SettingToggle
           title="In App Notifications"
           description="Receive notification in app"
           checked={profile.inAppNotifications}
           onChange={(inAppNotifications) => onChange({ ...profile, inAppNotifications })}
         />
-        <Preference
+        <SettingToggle
           title="Email Notifications"
           description="Receive notification via email"
           checked={profile.emailNotifications}
@@ -161,44 +162,5 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
       <span className="mb-1.5 block text-[13px] font-semibold text-neutral-900">{label}</span>
       {children}
     </label>
-  );
-}
-
-function Preference({
-  title,
-  description,
-  checked,
-  onChange,
-}: {
-  title: string;
-  description: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-4 rounded-xl bg-[#f6f7f8] px-4 py-3">
-      <div>
-        <p className="text-sm font-semibold text-neutral-950">{title}</p>
-        <p className="text-xs text-neutral-400">{description}</p>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={title}
-        onClick={() => onChange(!checked)}
-        className={cn(
-          "relative h-6 w-11 shrink-0 rounded-full transition-colors",
-          checked ? "bg-brand" : "bg-neutral-300",
-        )}
-      >
-        <span
-          className={cn(
-            "absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-all",
-            checked ? "left-5" : "left-0.5",
-          )}
-        />
-      </button>
-    </div>
   );
 }

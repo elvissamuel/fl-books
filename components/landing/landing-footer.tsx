@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { BrandMark } from "@/components/brand/brand-mark";
+import { orangeButton } from "@/components/landing/catalog-shared";
 import { RevealSection } from "@/components/landing/reveal-section";
 import { NewsletterSubscribeForm } from "@/components/landing/newsletter-subscribe-form";
 
@@ -21,17 +22,14 @@ export function LandingFooter() {
         <div className="absolute inset-0 bg-black/55" />
         <div className="landing-stagger relative mx-auto flex max-w-[1180px] flex-col gap-8 px-6 py-14 sm:px-10 lg:flex-row lg:items-center lg:justify-between lg:px-14 lg:py-16">
           <div className="max-w-[460px]">
-            <h2 id="contact-band" className="text-[32px] leading-tight font-bold tracking-[-0.03em] sm:text-[36px]">
+            <h2 id="contact-band" className="font-serif text-[28px] leading-[1.5] font-bold sm:text-[32px]">
               Have A Question? We&apos;d Love To Hear From You
             </h2>
             <p className="mt-3 max-w-[420px] text-[16px] leading-7 text-white/85 sm:text-[17px]">
               Whether it&apos;s about an order, a book recommendation, or just to say hello, our team is
               one message away.
             </p>
-            <a
-              href="/contact"
-              className="mt-6 inline-flex h-11 items-center rounded-lg bg-[#f47832] px-5 text-[14px] font-medium text-white transition-colors duration-300 ease-out hover:bg-[#e56d28]"
-            >
+            <a href="/contact" className={`mt-6 ${orangeButton}`}>
               Contact Us
             </a>
           </div>

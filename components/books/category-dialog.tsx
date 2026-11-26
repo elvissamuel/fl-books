@@ -6,6 +6,7 @@ import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { BookCategory, BookCategoryWriteRequest } from "@/core/book-categories/category";
 import { useUploadPrivateFile } from "@/features/files/use-files";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 export function CategoryDialog({
   category,
@@ -157,7 +158,7 @@ export function CategoryDialog({
             className="h-11 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-brand focus:ring-2 focus:ring-brand/15"
           />
         </label>
-        {formError ? <p className="mt-3 text-sm text-danger">{formError}</p> : null}
+        <AnimatedMessage message={formError} className="mt-3 text-sm text-danger" />
         <Button
           type="button"
           disabled={busy}

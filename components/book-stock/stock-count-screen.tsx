@@ -8,6 +8,7 @@ import { AddStockPanel, StockDetailPanel } from "@/components/book-stock/stock-p
 import { StockCountTable, StockCountTableSkeleton } from "@/components/book-stock/stock-count-table";
 import type { BookStockCount } from "@/core/books/stock-api";
 import { usePrivateBookStock } from "@/features/book-stock/use-book-stock";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const pageSize = 10;
 
@@ -47,7 +48,7 @@ export function StockCountScreen() {
         />
       </label>
 
-      {stock.error instanceof Error ? <p className="mb-3 text-sm text-danger">{stock.error.message}</p> : null}
+      <AnimatedMessage message={stock.error?.message} className="mb-3 text-sm text-danger" />
 
       {stock.isLoading ? (
         <StockCountTableSkeleton rows={pageSize} />

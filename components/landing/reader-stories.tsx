@@ -1,8 +1,9 @@
 import Image from "next/image";
 import { RevealSection } from "@/components/landing/reveal-section";
-import { StarRating } from "@/components/landing/catalog-shared";
+import { softCardShadow, StarRating } from "@/components/landing/catalog-shared";
 import type { PublicTestimonial } from "@/core/testimonials/public-api";
 import { publicTestimonialsApi } from "@/infrastructure/testimonials/http-public-testimonials-api";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const fallbackAvatar = "/testimonials/avatar.jpg";
 
@@ -28,7 +29,7 @@ export async function ReaderStories() {
       <div className="landing-piece mx-auto max-w-[1180px]">
         <h2
           id="reader-stories"
-          className="text-center text-[30px] font-bold tracking-[-0.03em] text-[#1a1d21] sm:text-[34px]"
+          className="text-center font-serif text-[30px] leading-[1.5] font-bold text-[#1a1d21] sm:text-[42px]"
         >
           Words From Readers Whose Lives Were Marked
         </h2>
@@ -36,9 +37,7 @@ export async function ReaderStories() {
           Real stories from people who found clarity, courage, and change in these pages.
         </p>
       </div>
-      {stories.error ? (
-        <p className="mx-auto mt-8 max-w-[1180px] text-center text-sm text-danger">{stories.error}</p>
-      ) : null}
+      <AnimatedMessage message={stories.error} className="mx-auto mt-8 max-w-[1180px] text-center text-sm text-danger" />
       {!stories.error && stories.items.length === 0 ? (
         <p className="mx-auto mt-8 max-w-[1180px] text-center text-sm text-[#8d939c]">No stories to show yet.</p>
       ) : null}
@@ -48,10 +47,10 @@ export async function ReaderStories() {
             {stories.items.map((story) => (
               <article
                 key={story.id}
-                className="w-[min(78vw,320px)] shrink-0 rounded-[18px] bg-white p-5 shadow-[0_8px_24px_rgba(20,24,40,0.05)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(20,24,40,0.1)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:w-[320px]"
+                className={`w-[min(84vw,400px)] shrink-0 rounded-[16px] bg-[#f5f6fa] p-6 transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-9 ${softCardShadow}`}
               >
                 <StarRating />
-                <p className="mt-3 text-[14px] leading-6 text-[#3a3f46]">{story.message}</p>
+                <p className="mt-6 text-[16px] leading-[26px] text-[#02033b]/60">{story.message}</p>
                 <div className="mt-4 flex items-center gap-2.5">
                   <Image
                     src={story.imageUrl || fallbackAvatar}
@@ -62,7 +61,7 @@ export async function ReaderStories() {
                     className="size-8 rounded-full object-cover"
                   />
                   <div>
-                    <p className="text-[13px] font-semibold text-[#1c2433]">{story.name}</p>
+                    <p className="text-[13px] font-extrabold text-[#1c2433]">{story.name}</p>
                     <p className="text-[11.5px] text-[#8d939c]">{story.role}</p>
                   </div>
                 </div>

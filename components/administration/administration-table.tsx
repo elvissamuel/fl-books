@@ -19,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { AdminAccount, AdminModule } from "@/core/auth/admin-api";
+import { moduleOfPermission, type AdminAccount, type AdminModule } from "@/core/auth/admin-api";
 import { cn } from "@/lib/utils";
 
 const headings = ["Name", "Email", "Phone", "Permissions", "Status", "Action"];
@@ -212,7 +212,8 @@ export function AdministrationTable({
 }
 
 function permissionSummary(admin: AdminAccount) {
-  const labels = (admin.permissions ?? []).map((group) => moduleLabels[group.module]).filter(Boolean);
+  const modules = new Set((admin.permissions ?? []).map(moduleOfPermission));
+  const labels = [...modules].map((moduleName) => moduleLabels[moduleName]).filter(Boolean);
   return labels.length > 0 ? labels.join(", ") : "None";
 }
 

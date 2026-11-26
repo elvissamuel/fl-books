@@ -7,7 +7,9 @@ import type { BookCategory } from "@/core/book-categories/category";
 import type { PublicBook } from "@/core/books/public-api";
 import { publicBookCategoriesApi } from "@/infrastructure/book-categories/http-public-book-categories-api";
 import { publicBooksApi } from "@/infrastructure/books/http-public-books-api";
-import { ptSerif } from "@/lib/public-font";
+import { inter, ptSerif, spaceGrotesk } from "@/lib/public-font";
+
+const booksPageFonts = `${inter.className} ${ptSerif.variable} ${spaceGrotesk.variable}`;
 
 export const metadata: Metadata = {
   title: "Books",
@@ -68,7 +70,7 @@ export default async function BooksPage({
 
   return (
     <CartProvider>
-      <main className={`${ptSerif.className} pb-16`} style={{ backgroundColor: catalogCanvas }}>
+      <main className={booksPageFonts} style={{ backgroundColor: catalogCanvas }}>
         <BooksCatalog
           books={books}
           categories={categories}
@@ -80,7 +82,7 @@ export default async function BooksPage({
           categoryId={categoryId}
           error={error}
         />
-        <div className="mt-16">
+        <div className="mt-20">
           <LandingFooter />
         </div>
       </main>

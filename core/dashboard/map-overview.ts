@@ -36,6 +36,17 @@ function metricStat(
   };
 }
 
+function countStat(id: string, label: string, value: number, comparison?: DashboardMetric): DashboardStat {
+  const hasComparison = Boolean(comparison?.comparisonAvailable);
+  return {
+    id,
+    label,
+    value,
+    currency: null,
+    trendPercent: hasComparison ? (comparison?.percentageChange ?? null) : null,
+  };
+}
+
 function periodLabel(value: string) {
   const [year, month, day] = value.split("-").map(Number);
   if (!year || !month || !day) return value;
@@ -76,15 +87,17 @@ function recentOrder(order: DashboardRecentOrder): RecentOrder {
 export function dashboardStats(overview: DashboardOverview): DashboardStat[] {
   const currency = overview.currencyCode === "USD" ? "USD" : overview.currencyCode === "NGN" ? "NGN" : null;
   const summary = overview.summary;
+  const orderCounts = overview.orderCounts;
   return [
     metricStat("revenue", "Total Revenue", summary.totalRevenue, currency),
     metricStat("books", "Total Books", summary.totalBooks, null),
-    metricStat("orders", "Total Orders", summary.totalOrders, null),
     metricStat("stations", "Total Pick Up Stations", summary.totalPickupStations, null),
+    countStat("orders", "Total Orders", orderCounts.totalOrders, summary.totalOrders),
+    countStat("pending", "Pending Orders", orderCounts.pendingOrders, summary.pendingOrders),
+    countStat("successful", "Successful Orders", orderCounts.successfulOrders),
     metricStat("shipped", "Shipped", summary.shipped, null),
     metricStat("processing", "Processing", summary.packaging, null),
     metricStat("delivered", "Delivered", summary.delivered, null),
-    metricStat("pending", "Pending Orders", summary.pendingOrders, null),
   ];
 }
 

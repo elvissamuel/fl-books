@@ -5,6 +5,7 @@ import type { CustomerGender } from "@/core/customers/public-api";
 import type { CustomerProfile } from "@/core/customers/private-api";
 import { toast } from "@/components/ui/toaster";
 import { updateOwnCustomerProfile } from "@/infrastructure/customers/private-customers-actions";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const fieldClass =
   "h-11 w-full rounded-lg border border-[#e6e8ee] bg-white px-3 text-[14px] text-[#1c1f24] outline-none placeholder:text-[#b0b6bf] focus:border-brand";
@@ -166,7 +167,7 @@ export function CustomerProfileForm({ profile }: { profile: CustomerProfile }) {
         Send me marketing emails
       </label>
 
-      {message ? <p className="mt-4 text-[14px] text-danger">{message}</p> : null}
+      <AnimatedMessage message={message} className="mt-4 text-[14px] text-danger" />
 
       <button
         type="submit"

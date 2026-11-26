@@ -6,6 +6,7 @@ import { ArrowRight, Trash2, X } from "lucide-react";
 import { cartCover, naira } from "@/components/cart/money";
 import { useCart } from "@/components/cart/cart-provider";
 import { listPublicBooks } from "@/infrastructure/books/public-books-actions";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 export function CartPreview({ onClose }: { onClose: () => void }) {
   const { cart, removeItem } = useCart();
@@ -42,7 +43,7 @@ export function CartPreview({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="w-[min(380px,calc(100vw-1.5rem))] overflow-hidden rounded-[22px] bg-white shadow-[0_18px_50px_rgba(17,24,22,0.18)]">
+    <div className="w-[min(380px,calc(100vw-1.5rem))] overflow-hidden rounded-[10px] bg-white shadow-[0_18px_50px_rgba(17,24,22,0.18)]">
       <div className="flex items-center justify-between px-5 pt-4 pb-3">
         <h2 className="text-[16px] font-semibold text-[#1c1f24]">Shopping Cart ({countLabel})</h2>
         <button
@@ -58,7 +59,7 @@ export function CartPreview({ onClose }: { onClose: () => void }) {
         {items.map((item) => {
           const cover = cartCover(item.coverImageUrls);
           return (
-            <div key={item.cartItemId} className="flex gap-3 border-t border-[#f0f1f4] px-5 py-3">
+            <div key={item.cartItemId} className="flex gap-3 border-t border-[#ebebeb] px-5 py-3">
               <div className="relative h-[68px] w-[52px] shrink-0 overflow-hidden rounded-md bg-[#f4f6f8]">
                 {cover ? <Image src={cover} alt="" fill sizes="52px" className="object-contain" /> : null}
               </div>
@@ -85,16 +86,16 @@ export function CartPreview({ onClose }: { onClose: () => void }) {
           );
         })}
       </div>
-      <div className="border-t border-[#f0f1f4] px-5 pt-3 pb-4">
+      <div className="border-t border-[#ebebeb] px-5 pt-3 pb-4">
         <div className="flex items-center justify-between text-[14px]">
           <p className="text-[#8d939c]">Sub-Total:</p>
           <p className="font-semibold text-[#1c1f24]">{naira(cart?.subtotal ?? 0)}</p>
         </div>
-        {message ? <p className="mt-2 text-[12px] text-danger">{message}</p> : null}
+        <AnimatedMessage message={message} className="mt-2 text-[12px] text-danger" />
         <a
           href="/checkout"
           onClick={onClose}
-          className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#f47832] text-[14px] font-medium text-white hover:bg-[#e56d28]"
+          className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-[5px] bg-[#fe7e48] font-button text-[16px] font-medium text-white hover:bg-[#ef6d36]"
         >
           Check Out
           <ArrowRight className="size-4" />

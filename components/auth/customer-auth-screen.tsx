@@ -18,7 +18,10 @@ import {
   resetCustomerPassword,
   verifyCustomerOtp,
 } from "@/infrastructure/customers/public-customers-actions";
-import { ptSerif } from "@/lib/public-font";
+import { inter, ptSerif, spaceGrotesk } from "@/lib/public-font";
+
+const authPageFonts = `${inter.className} ${ptSerif.variable} ${spaceGrotesk.variable}`;
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 export type AuthView = "sign-in" | "sign-up" | "forgot" | "verify" | "reset";
 
@@ -231,7 +234,7 @@ export function CustomerAuthScreen({
             : "Sign In";
 
   return (
-    <main className={`${ptSerif.className} relative flex min-h-dvh items-center justify-center bg-[#0c0e10] p-4`}>
+    <main className={`${authPageFonts} relative flex min-h-dvh items-center justify-center bg-[#0c0e10] p-4`}>
       <AuthBackground />
       <div className="absolute inset-0 bg-black/55" />
       <div className="relative grid w-full max-w-[820px] overflow-hidden rounded-[20px] bg-white shadow-[0_24px_80px_rgba(0,0,0,0.28)] md:grid-cols-2">
@@ -249,7 +252,7 @@ export function CustomerAuthScreen({
                     : onSignIn
           }
         >
-          <h1 className="text-[22px] font-semibold text-[#1c1f24]">{title}</h1>
+          <h1 className="font-serif text-[22px] font-bold text-[#1c1f24]">{title}</h1>
 
           {view === "forgot" ? (
             <p className="mt-2 text-[13px] leading-5 text-[#667085]">
@@ -346,16 +349,12 @@ export function CustomerAuthScreen({
             ) : null}
           </div>
 
-          {message ? (
-            <p className={`mt-3 text-[13px] ${tone === "success" ? "text-brand" : "text-danger"}`} role="alert">
-              {message}
-            </p>
-          ) : null}
+          <AnimatedMessage message={message} className={`mt-3 text-[13px] ${tone === "success" ? "text-brand" : "text-danger"}`} />
 
           <button
             type="submit"
             disabled={pending}
-            className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-lg bg-brand text-[14px] font-medium text-white hover:bg-brand-hover disabled:opacity-70"
+            className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-lg bg-brand font-button text-[14px] font-medium text-white hover:bg-brand-hover disabled:opacity-70"
           >
             {submitLabel}
           </button>

@@ -1,4 +1,5 @@
 import type { AdminAuthenticator } from "@/core/auth/admin-authenticator";
+import type { AdminPasswordSetupStore } from "@/core/auth/admin-password-setup-store";
 import type { AdminSessionStore } from "@/core/auth/admin-session-store";
 import type { LoginFormState } from "@/core/auth/types";
 import { validateCredentials } from "@/core/auth/validate-credentials";
@@ -6,6 +7,7 @@ import { validateCredentials } from "@/core/auth/validate-credentials";
 type SignInDependencies = {
   authenticator: AdminAuthenticator;
   sessions: AdminSessionStore;
+  passwordSetups: AdminPasswordSetupStore;
 };
 
 export async function signInAdmin(
@@ -19,6 +21,17 @@ export async function signInAdmin(
   }
 
   const result = await dependencies.authenticator.authenticate(validated.credentials);
+
+  if (!result.ok && result.passwordSetupToken) {
+    await dependencies.passwordSetups.save({
+      email: validated.credentials.email,
+      setupToken: result.passwordSetupToken,
+    });
+    return {
+      fieldErrors: {},
+      passwordSetupRequired: true,
+    };
+  }
 
   if (!result.ok) {
     return {

@@ -22,6 +22,7 @@ function listSearch(query: BookListQuery) {
   setQuery(search, "status", query.status);
   setQuery(search, "minStock", query.minStock);
   setQuery(search, "maxStock", query.maxStock);
+  setQuery(search, "stockLevel", query.stockLevel);
   setQuery(search, "minPrice", query.minPrice);
   setQuery(search, "maxPrice", query.maxPrice);
   setQuery(search, "minWeightInGrams", query.minWeightInGrams);

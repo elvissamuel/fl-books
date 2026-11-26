@@ -8,8 +8,10 @@ import { AdminProfilePanel } from "@/components/platform-settings/admin-profile-
 import { CurrencyDialog } from "@/components/platform-settings/currency-dialog";
 import { DistancePricingPanel } from "@/components/platform-settings/distance-pricing-panel";
 import { DistanceTierDialog } from "@/components/platform-settings/distance-tier-dialog";
+import { GeneralSettingsPanel } from "@/components/platform-settings/general-settings-panel";
 import { SettingsDeleteDialog } from "@/components/platform-settings/settings-delete-dialog";
 import { SettingsSuccessDialog } from "@/components/platform-settings/settings-success-dialog";
+import { StockThresholdsPanel } from "@/components/platform-settings/stock-thresholds-panel";
 import { StoreCurrencyPanel } from "@/components/platform-settings/store-currency-panel";
 import type { AdminAccount } from "@/core/auth/admin-api";
 import type { Currency, CurrencyWriteRequest } from "@/core/currencies/currency";
@@ -34,11 +36,13 @@ import { platformSettingsKeys } from "@/features/platform-settings/query-keys";
 import { usePlatformSettings } from "@/features/platform-settings/use-platform-settings";
 import { platformSettingsApi } from "@/infrastructure/platform-settings/platform-settings-api";
 import { cn } from "@/lib/utils";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
-type SettingsTab = "profile" | "distance" | "currency";
+type SettingsTab = "profile" | "general" | "distance" | "currency";
 
 const tabs: { id: SettingsTab; label: string }[] = [
   { id: "profile", label: "Admin Profile" },
+  { id: "general", label: "General" },
   { id: "distance", label: "Distance and Weight Pricing" },
   { id: "currency", label: "Store Currency" },
 ];
@@ -222,16 +226,10 @@ export function PlatformSettingsScreen() {
         <NotificationBell />
       </header>
 
-      {settings.error instanceof Error ? (
-        <p className="mb-3 text-sm text-danger">{settings.error.message}</p>
-      ) : null}
-      {bands.error instanceof Error ? (
-        <p className="mb-3 text-sm text-danger">{bands.error.message}</p>
-      ) : null}
-      {currenciesQuery.error instanceof Error ? (
-        <p className="mb-3 text-sm text-danger">{currenciesQuery.error.message}</p>
-      ) : null}
-      {actionError ? <p className="mb-3 text-sm text-danger">{actionError}</p> : null}
+      <AnimatedMessage message={settings.error?.message} className="mb-3 text-sm text-danger" />
+      <AnimatedMessage message={bands.error?.message} className="mb-3 text-sm text-danger" />
+      <AnimatedMessage message={currenciesQuery.error?.message} className="mb-3 text-sm text-danger" />
+      <AnimatedMessage message={actionError} className="mb-3 text-sm text-danger" />
       {settings.isLoading ? <p className="mb-3 text-sm text-neutral-500">Loading settings…</p> : null}
       {editBandId && !editingBand ? (
         <div
@@ -280,9 +278,7 @@ export function PlatformSettingsScreen() {
           {tab === "profile" && adminProfile.isLoading ? (
             <p className="text-sm text-neutral-500">Loading profile…</p>
           ) : null}
-          {tab === "profile" && adminProfile.error instanceof Error ? (
-            <p className="text-sm text-danger">{adminProfile.error.message}</p>
-          ) : null}
+          <AnimatedMessage message={tab === "profile" ? adminProfile.error?.message : ""} className="text-sm text-danger" />
           {tab === "profile" && profileNotice ? (
             <p className="mb-3 text-sm text-brand">{profileNotice}</p>
           ) : null}
@@ -294,6 +290,12 @@ export function PlatformSettingsScreen() {
               saving={saveAdminProfile.isPending}
               changed={profileChanged}
             />
+          ) : null}
+          {tab === "general" ? (
+            <div className="space-y-6">
+              <GeneralSettingsPanel />
+              <StockThresholdsPanel />
+            </div>
           ) : null}
           {tab === "distance" && weight ? (
             <DistancePricingPanel

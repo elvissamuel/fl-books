@@ -12,6 +12,7 @@ import {
 } from "@/infrastructure/notifications/notification-actions";
 import { ptSerif } from "@/lib/public-font";
 import { cn } from "@/lib/utils";
+import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 export function CustomerNotificationBell({ tone = "dark" }: { tone?: "light" | "dark" }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -122,7 +123,7 @@ export function CustomerNotificationBell({ tone = "dark" }: { tone?: "light" | "
                   ))}
                 </div>
               ) : error ? (
-                <p className="px-4 py-6 text-sm text-danger">{error}</p>
+                <AnimatedMessage message={error} className="px-4 py-6 text-sm text-danger" />
               ) : items.length === 0 ? (
                 <p className="px-4 py-8 text-center text-sm text-[#667085]">No notifications yet.</p>
               ) : (
