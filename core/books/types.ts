@@ -19,21 +19,6 @@ export type Book = {
   status: BookStatus;
 };
 
-export type BookListParams = {
-  search: string;
-  filter: BookListFilter;
-  page: number;
-  pageSize: number;
-};
-
-export type BookListPage = {
-  items: Book[];
-  page: number;
-  pageSize: number;
-  totalPages: number;
-  totalCount: number;
-};
-
 export type PickupAllocation = {
   id: string;
   name: string;
@@ -57,7 +42,3 @@ export type BookDraft = {
   bulkPurchaseAvailable: boolean;
   allocations: PickupAllocation[];
 };
-
-export interface BooksApi {
-  list(params: BookListParams): Promise<BookListPage>;
-}

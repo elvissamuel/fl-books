@@ -2,7 +2,6 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { BookListQuery, CreateBookRequest, UpdateBookRequest } from "@/core/books/private-api";
-import type { BookListParams } from "@/core/books/types";
 import {
   createPrivateBook,
   deletePrivateBook,
@@ -10,17 +9,8 @@ import {
   listPrivateBooks,
   updatePrivateBook,
 } from "@/infrastructure/books/books-actions";
-import { booksApi, listBooks } from "@/infrastructure/books/books-api";
 import { booksKeys } from "@/features/books/query-keys";
 import { unwrapAction } from "@/features/auth/unwrap-action";
-
-export function useBooks(params: BookListParams) {
-  return useQuery({
-    queryKey: booksKeys.list(params),
-    queryFn: () => booksApi.list(params),
-    placeholderData: listBooks(params),
-  });
-}
 
 export function usePrivateBooks(query: BookListQuery) {
   return useQuery({

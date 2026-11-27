@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
-import { OrderBookCover } from "@/components/orders/order-book-cover";
+import { BookCover } from "@/components/books/book-cover";
 import type { PrivateOrder } from "@/core/orders/private-api";
 import { usePrivateOrder } from "@/features/orders/use-orders";
 import { AnimatedMessage } from "@/components/feedback/animated-message";
@@ -157,18 +156,7 @@ export function OrderViewPanel({
                       const lineTotal = (line.currentCatalogPrice || 0) * (line.quantity || 0);
                       return (
                         <li key={line.id} className="flex items-center gap-3">
-                          {cover ? (
-                            <Image
-                              src={cover}
-                              alt=""
-                              width={48}
-                              height={68}
-                              unoptimized
-                              className="h-[68px] w-12 shrink-0 rounded-[3px] object-cover"
-                            />
-                          ) : (
-                            <OrderBookCover />
-                          )}
+                          <BookCover src={cover ?? null} title={line.title} className="h-[68px] w-12" />
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-semibold text-neutral-950">{line.title}</p>
                             <p className="mt-0.5 text-xs text-neutral-400">

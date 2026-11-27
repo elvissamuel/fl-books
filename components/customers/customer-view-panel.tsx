@@ -7,20 +7,11 @@ import type { AdminCustomer } from "@/core/customers/admin-api";
 import { useAdminCustomer } from "@/features/customers/use-admin-customers";
 import { cn } from "@/lib/utils";
 import { AnimatedMessage } from "@/components/feedback/animated-message";
+import { UserAvatar } from "@/components/profile/user-avatar";
 
 function displayName(customer: AdminCustomer) {
   const name = [customer.firstName, customer.lastName].filter(Boolean).join(" ").trim();
   return name || customer.emailAddress;
-}
-
-function initials(customer: AdminCustomer) {
-  const parts = [customer.firstName, customer.lastName].filter((part): part is string => Boolean(part));
-  if (parts.length === 0) return customer.emailAddress.slice(0, 2).toUpperCase();
-  return parts
-    .map((part) => part.slice(0, 1))
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 }
 
 function genderLabel(customer: AdminCustomer) {
@@ -86,9 +77,7 @@ export function CustomerViewPanel({
           {profile ? (
             <>
               <div className="flex items-center gap-3">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-xs font-medium text-neutral-500">
-                  {initials(profile)}
-                </span>
+                <UserAvatar src={profile.profilePictureUrl} name={displayName(profile)} size={44} />
                 <div className="min-w-0">
                   <h2 id={titleId} className="text-lg font-semibold tracking-tight text-neutral-950">
                     {displayName(profile)}

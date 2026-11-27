@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { AdminProfilePanel } from "@/components/platform-settings/admin-profile-panel";
@@ -16,7 +15,7 @@ import { StoreCurrencyPanel } from "@/components/platform-settings/store-currenc
 import type { AdminAccount } from "@/core/auth/admin-api";
 import type { Currency, CurrencyWriteRequest } from "@/core/currencies/currency";
 import type { DistanceBand, DistanceBandWriteRequest } from "@/core/distance-bands/private-api";
-import type { AdminProfile, PlatformSettings, WeightSurcharge } from "@/core/platform-settings/types";
+import type { AdminProfile } from "@/core/platform-settings/admin-profile";
 import {
   useCreatePrivateCurrency,
   useDeletePrivateCurrency,
@@ -32,9 +31,6 @@ import {
   useUpdatePrivateDistanceBand,
 } from "@/features/distance-bands/use-distance-bands";
 import { usePrivateAdminProfile, useUpdatePrivateAdminProfile } from "@/features/auth/use-admin-profile";
-import { platformSettingsKeys } from "@/features/platform-settings/query-keys";
-import { usePlatformSettings } from "@/features/platform-settings/use-platform-settings";
-import { platformSettingsApi } from "@/infrastructure/platform-settings/platform-settings-api";
 import { cn } from "@/lib/utils";
 import { AnimatedMessage } from "@/components/feedback/animated-message";
 
@@ -50,8 +46,6 @@ const tabs: { id: SettingsTab; label: string }[] = [
 type DeleteTarget = { kind: "tier"; item: DistanceBand } | { kind: "currency"; item: Currency };
 
 export function PlatformSettingsScreen() {
-  const queryClient = useQueryClient();
-  const settings = usePlatformSettings();
   const adminProfile = usePrivateAdminProfile();
   const saveAdminProfile = useUpdatePrivateAdminProfile();
   const bands = usePrivateDistanceBands();
@@ -64,7 +58,6 @@ export function PlatformSettingsScreen() {
   const deleteCurrency = useDeletePrivateCurrency();
   const [tab, setTab] = useState<SettingsTab>("profile");
   const [profile, setProfile] = useState<AdminProfile | null>(null);
-  const [weight, setWeight] = useState<WeightSurcharge | null>(null);
   const [editBandId, setEditBandId] = useState("");
   const [tierDialog, setTierDialog] = useState<DistanceBand | "create" | null>(null);
   const [editCurrencyId, setEditCurrencyId] = useState("");
@@ -113,15 +106,6 @@ export function PlatformSettingsScreen() {
     setProfile((current) => current ?? toAdminForm(adminProfile.data));
   }, [adminProfile.data]);
 
-  useEffect(() => {
-    if (!settings.data) return;
-    setWeight((current) => current ?? settings.data.weight);
-  }, [settings.data]);
-
-  function remember(next: PlatformSettings) {
-    queryClient.setQueryData(platformSettingsKeys.all, next);
-  }
-
   function changeProfile(next: AdminProfile) {
     setProfile(next);
     setProfileNotice("");
@@ -150,11 +134,9 @@ export function PlatformSettingsScreen() {
     }
   }
 
-  function changeWeight(next: WeightSurcharge) {
-    setWeight(next);
-    const current = queryClient.getQueryData<PlatformSettings>(platformSettingsKeys.all);
-    if (current) remember({ ...current, weight: next });
-    void platformSettingsApi.updateWeight(next);
+  function openTab(next: SettingsTab) {
+    setActionError("");
+    setTab(next);
   }
 
   function closeTierDialog() {
@@ -226,11 +208,7 @@ export function PlatformSettingsScreen() {
         <NotificationBell />
       </header>
 
-      <AnimatedMessage message={settings.error?.message} className="mb-3 text-sm text-danger" />
-      <AnimatedMessage message={bands.error?.message} className="mb-3 text-sm text-danger" />
-      <AnimatedMessage message={currenciesQuery.error?.message} className="mb-3 text-sm text-danger" />
       <AnimatedMessage message={actionError} className="mb-3 text-sm text-danger" />
-      {settings.isLoading ? <p className="mb-3 text-sm text-neutral-500">Loading settings…</p> : null}
       {editBandId && !editingBand ? (
         <div
           role="status"
@@ -260,7 +238,7 @@ export function PlatformSettingsScreen() {
                 type="button"
                 role="tab"
                 aria-selected={selected}
-                onClick={() => setTab(option.id)}
+                onClick={() => openTab(option.id)}
                 className={cn(
                   "h-8 rounded-lg border px-3 text-xs font-medium",
                   selected
@@ -285,6 +263,7 @@ export function PlatformSettingsScreen() {
           {tab === "profile" && profile ? (
             <AdminProfilePanel
               profile={profile}
+              colour={adminProfile.data?.profileColourCode}
               onChange={changeProfile}
               onSave={() => void saveProfile()}
               saving={saveAdminProfile.isPending}
@@ -297,12 +276,15 @@ export function PlatformSettingsScreen() {
               <StockThresholdsPanel />
             </div>
           ) : null}
-          {tab === "distance" && weight ? (
+          <AnimatedMessage message={tab === "distance" ? bands.error?.message : ""} className="mb-3 text-sm text-danger" />
+          <AnimatedMessage
+            message={tab === "currency" ? currenciesQuery.error?.message : ""}
+            className="mb-3 text-sm text-danger"
+          />
+          {tab === "distance" ? (
             <DistancePricingPanel
               tiers={tiers}
               loading={bands.isLoading}
-              weight={weight}
-              onWeightChange={changeWeight}
               onAdd={() => {
                 setActionError("");
                 setEditBandId("");

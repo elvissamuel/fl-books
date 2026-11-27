@@ -2,10 +2,8 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { TestimonialListQuery, TestimonialWriteRequest } from "@/core/testimonials/private-api";
-import type { CreateTestimonialPayload, TestimonialListParams } from "@/core/testimonials/types";
 import { unwrapAction } from "@/features/auth/unwrap-action";
 import { testimonialKeys } from "@/features/testimonials/query-keys";
-import { listTestimonials, testimonialsApi } from "@/infrastructure/testimonials/testimonials-api";
 import {
   createPrivateTestimonial,
   deletePrivateTestimonial,
@@ -13,20 +11,6 @@ import {
   listPrivateTestimonials,
   updatePrivateTestimonial,
 } from "@/infrastructure/testimonials/testimonials-actions";
-
-export function useTestimonials(params: TestimonialListParams) {
-  return useQuery({
-    queryKey: testimonialKeys.list(params),
-    queryFn: () => testimonialsApi.list(params),
-    placeholderData: listTestimonials(params),
-  });
-}
-
-export function useCreateTestimonial() {
-  return useMutation({
-    mutationFn: (payload: CreateTestimonialPayload) => testimonialsApi.create(payload),
-  });
-}
 
 export function usePrivateTestimonials(query: TestimonialListQuery) {
   return useQuery({

@@ -6,8 +6,10 @@ import { NotificationBell } from "@/components/notifications/notification-bell";
 import { BooksPagination, resultsLabel } from "@/components/books/books-pagination";
 import { AddStockPanel, StockDetailPanel } from "@/components/book-stock/stock-panels";
 import { StockCountTable, StockCountTableSkeleton } from "@/components/book-stock/stock-count-table";
+import { StockFilterBar } from "@/components/book-stock/stock-filter-bar";
 import type { BookStockCount } from "@/core/books/stock-api";
 import { usePrivateBookStock } from "@/features/book-stock/use-book-stock";
+import { useStockFilter } from "@/features/book-stock/use-stock-filter";
 import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const pageSize = 10;
@@ -15,13 +17,13 @@ const pageSize = 10;
 export function StockCountScreen() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const stockFilterControls = useStockFilter(() => setPage(1));
   const [adding, setAdding] = useState<BookStockCount | null>(null);
   const [viewing, setViewing] = useState<BookStockCount | null>(null);
-  const stock = usePrivateBookStock({
-    page,
-    size: pageSize,
-    search: search.trim() || undefined,
-  });
+  const stock = usePrivateBookStock(
+    { page, size: pageSize, search: search.trim() || undefined },
+    stockFilterControls.stockFilter,
+  );
   const pageData = stock.data;
   const rows = Array.isArray(pageData?.data) ? pageData.data : [];
 
@@ -37,17 +39,26 @@ export function StockCountScreen() {
         <NotificationBell />
       </header>
 
-      <label className="relative mb-4 block w-full max-w-[280px]">
-        <span className="sr-only">Search books</span>
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400" />
-        <input
-          value={search}
-          onChange={(event) => updateSearch(event.target.value)}
-          placeholder="Search books"
-          className="h-10 w-full rounded-full border border-neutral-200 bg-white pr-4 pl-9 text-sm text-neutral-800 outline-none placeholder:text-neutral-400 focus:border-brand focus:ring-2 focus:ring-brand/15"
+      <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <label className="relative block w-full max-w-[280px]">
+          <span className="sr-only">Search books</span>
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400" />
+          <input
+            value={search}
+            onChange={(event) => updateSearch(event.target.value)}
+            placeholder="Search books"
+            className="h-10 w-full rounded-full border border-neutral-200 bg-white pr-4 pl-9 text-sm text-neutral-800 outline-none placeholder:text-neutral-400 focus:border-brand focus:ring-2 focus:ring-brand/15"
+          />
+        </label>
+        <StockFilterBar
+          draft={stockFilterControls.draft}
+          onSelectOption={stockFilterControls.selectOption}
+          onTypeStockRange={stockFilterControls.typeStockRange}
+          onClear={stockFilterControls.clearFilter}
         />
-      </label>
+      </div>
 
+      <AnimatedMessage message={stockFilterControls.rangeProblem} className="mb-3 text-sm text-danger" />
       <AnimatedMessage message={stock.error?.message} className="mb-3 text-sm text-danger" />
 
       {stock.isLoading ? (

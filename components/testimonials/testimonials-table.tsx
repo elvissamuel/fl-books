@@ -1,7 +1,6 @@
 "use client";
 
 import { MoreVertical, Pencil, Trash2 } from "lucide-react";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -20,16 +19,7 @@ import {
 } from "@/components/ui/table";
 import type { PrivateTestimonial } from "@/core/testimonials/private-api";
 import { cn } from "@/lib/utils";
-
-function initials(name: string) {
-  const letters = name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? "")
-    .join("");
-  return letters || "T";
-}
+import { UserAvatar } from "@/components/profile/user-avatar";
 
 const headings = ["Name", "Role", "Message", "Action"] as const;
 
@@ -124,20 +114,7 @@ export function TestimonialsTable({
             <TableRow key={testimonial.id} className="border-neutral-100 hover:bg-transparent">
               <TableCell className="py-3.5 pl-5">
                 <div className="flex items-center gap-3">
-                  {testimonial.imageUrl ? (
-                    <Image
-                      src={testimonial.imageUrl}
-                      alt=""
-                      width={32}
-                      height={32}
-                      unoptimized
-                      className="size-8 shrink-0 rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-[11px] font-medium text-brand">
-                      {initials(testimonial.name)}
-                    </span>
-                  )}
+                  <UserAvatar src={testimonial.imageUrl} name={testimonial.name} size={32} />
                   <span className="text-sm text-neutral-800">{testimonial.name}</span>
                 </div>
               </TableCell>

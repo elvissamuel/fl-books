@@ -52,11 +52,3 @@ export type RecentOrder = {
   quantity: number;
   status: string;
 };
-
-export interface DashboardApi {
-  getStats(): Promise<DashboardStat[]>;
-  getRevenueTrend(period: RevenuePeriod): Promise<RevenueTrend>;
-  getFulfillment(): Promise<FulfillmentSlice[]>;
-  getShippingCountries(): Promise<ShippingSummary>;
-  getRecentOrders(): Promise<RecentOrder[]>;
-}

@@ -1,6 +1,16 @@
 import Image from "next/image";
+import { BookOpen } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export function BookCover({ src, title }: { src: string | null; title: string }) {
+export function BookCover({
+  src,
+  title,
+  className,
+}: {
+  src: string | null;
+  title: string;
+  className?: string;
+}) {
   if (src) {
     return (
       <Image
@@ -9,7 +19,7 @@ export function BookCover({ src, title }: { src: string | null; title: string })
         width={40}
         height={56}
         unoptimized
-        className="h-14 w-10 shrink-0 rounded-[3px] object-cover"
+        className={cn("h-14 w-10 shrink-0 rounded-[3px] object-cover", className)}
       />
     );
   }
@@ -17,14 +27,13 @@ export function BookCover({ src, title }: { src: string | null; title: string })
   return (
     <span
       role="img"
-      aria-label={`${title} cover`}
-      className="relative block h-14 w-10 shrink-0 overflow-hidden rounded-[3px] bg-[#c43832] shadow-[0_1px_2px_rgba(0,0,0,0.18)]"
+      aria-label={`No cover for ${title}`}
+      className={cn(
+        "inline-flex h-14 w-10 shrink-0 items-center justify-center rounded-[3px] bg-neutral-100 text-neutral-400",
+        className,
+      )}
     >
-      <span className="absolute inset-x-0 top-1.5 h-[3px] bg-neutral-950" />
-      <span className="absolute inset-x-0 top-3.5 h-px bg-neutral-950" />
-      <span className="absolute top-[18px] right-1 left-1 h-5 rounded-[1px] bg-[#f4efe4]" />
-      <span className="absolute inset-x-0 bottom-3.5 h-px bg-neutral-950" />
-      <span className="absolute inset-x-0 bottom-1.5 h-[3px] bg-neutral-950" />
+      <BookOpen className="size-4" strokeWidth={1.75} />
     </span>
   );
 }

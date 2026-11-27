@@ -33,7 +33,7 @@ export function StoreCurrencyPanel({
         <div>
           <h2 className="text-[15px] font-semibold text-neutral-950">Store Currency</h2>
           <p className="mt-0.5 max-w-xl text-xs text-neutral-400">
-            Lorem ipsum dolor sit amet consectetur. Mi a mattis enim parturient ullamcorper.
+            Set the exchange rate to naira for each currency customers can pay with.
           </p>
         </div>
         <Button type="button" onClick={onAdd} className="h-9 shrink-0 rounded-lg px-3 text-xs">

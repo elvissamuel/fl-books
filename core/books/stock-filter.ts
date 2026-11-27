@@ -1,4 +1,4 @@
-import type { BookStockLevel } from "@/core/books/private-api";
+import { bookStockLevels, type BookListQuery, type BookStockLevel } from "@/core/books/private-api";
 
 export type StockOrder = "ASC" | "DESC";
 
@@ -6,37 +6,33 @@ export type StockFilter = {
   level?: BookStockLevel;
   minStock?: number;
   maxStock?: number;
-  order: StockOrder;
+  order?: StockOrder;
 };
 
 export type StockFilterDraft = {
   level?: BookStockLevel;
   minStock: string;
   maxStock: string;
-  order: StockOrder;
+  order?: StockOrder;
 };
-
-export type StockFilterValidation =
-  | { ok: true; filter: StockFilter }
-  | { ok: false; message: string };
 
 const largestStockCount = 2147483647;
 
-export const stockLevelLabels: Record<BookStockLevel, string> = {
+const stockLevelLabels: Record<BookStockLevel, string> = {
   OUT_OF_STOCK: "Out of stock",
-  LOW: "Low",
-  MEDIUM: "Medium",
-  HIGH: "High",
+  LOW: "Low stock",
+  MEDIUM: "Medium stock",
+  HIGH: "High stock",
 };
 
-export function toStockFilterDraft(filter: StockFilter | null): StockFilterDraft {
-  return {
-    level: filter?.level,
-    minStock: filter?.minStock?.toString() ?? "",
-    maxStock: filter?.maxStock?.toString() ?? "",
-    order: filter?.order ?? "ASC",
-  };
-}
+export const stockLevelOptions = bookStockLevels.map((level) => ({ value: level, label: stockLevelLabels[level] }));
+
+export const stockOrderOptions: { value: StockOrder; label: string }[] = [
+  { value: "ASC", label: "Lowest stock first" },
+  { value: "DESC", label: "Highest stock first" },
+];
+
+export const emptyStockFilterDraft: StockFilterDraft = { minStock: "", maxStock: "" };
 
 function isBlankOrStockCount(value: string) {
   if (value === "") return true;
@@ -48,44 +44,33 @@ function toStockCount(value: string) {
   return value === "" ? undefined : Number(value);
 }
 
-export function validateStockFilter(draft: StockFilterDraft): StockFilterValidation {
+function describeRangeProblem(minText: string, maxText: string) {
+  if (!isBlankOrStockCount(minText) || !isBlankOrStockCount(maxText)) {
+    return "Enter whole numbers of 0 or more.";
+  }
+
+  const hasBothLimits = minText !== "" && maxText !== "";
+  const isReversed = hasBothLimits && Number(minText) > Number(maxText);
+  return isReversed ? "Minimum stock cannot be larger than maximum stock." : "";
+}
+
+export function readStockFilter(draft: StockFilterDraft) {
   const minText = draft.minStock.trim();
   const maxText = draft.maxStock.trim();
+  const rangeProblem = describeRangeProblem(minText, maxText);
+  const stockRange = rangeProblem ? {} : { minStock: toStockCount(minText), maxStock: toStockCount(maxText) };
+  const filter: StockFilter = { level: draft.level, order: draft.order, ...stockRange };
+  const hasCriteria = Object.values(filter).some((value) => value !== undefined);
 
-  if (!isBlankOrStockCount(minText) || !isBlankOrStockCount(maxText)) {
-    return { ok: false, message: "Enter whole numbers of 0 or more." };
-  }
-
-  const minStock = toStockCount(minText);
-  const maxStock = toStockCount(maxText);
-
-  if (minStock !== undefined && maxStock !== undefined && minStock > maxStock) {
-    return { ok: false, message: "Minimum stock cannot be larger than maximum stock." };
-  }
-
-  return { ok: true, filter: { level: draft.level, minStock, maxStock, order: draft.order } };
+  return { stockFilter: hasCriteria ? filter : null, rangeProblem };
 }
 
-export function hasStockLimits(filter: StockFilter) {
-  const hasLevel = filter.level !== undefined;
-  const hasMinimum = filter.minStock !== undefined;
-  const hasMaximum = filter.maxStock !== undefined;
-  return hasLevel || hasMinimum || hasMaximum;
-}
-
-function describeStockRange({ minStock, maxStock }: StockFilter) {
-  if (minStock !== undefined && maxStock !== undefined) return `${minStock} to ${maxStock}`;
-  if (minStock !== undefined) return `${minStock} or more`;
-  if (maxStock !== undefined) return `up to ${maxStock}`;
-  return "";
-}
-
-export function describeStockFilter(filter: StockFilter | null) {
-  if (!filter) return "Stock";
-
-  const levelText = filter.level ? stockLevelLabels[filter.level] : "";
-  const limits = [levelText, describeStockRange(filter)].filter(Boolean);
-  const orderText = filter.order === "ASC" ? "lowest first" : "highest first";
-
-  return `Stock: ${limits.length > 0 ? limits.join(", ") : orderText}`;
+export function toBookListStockQuery(filter: StockFilter) {
+  return {
+    stockLevel: filter.level,
+    minStock: filter.minStock,
+    maxStock: filter.maxStock,
+    sortBy: filter.order ? "stockQuantity" : undefined,
+    direction: filter.order,
+  } satisfies Partial<BookListQuery>;
 }

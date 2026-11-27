@@ -1,7 +1,6 @@
 "use client";
 
 import { MoreVertical, Pencil, Trash2 } from "lucide-react";
-import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -21,6 +20,7 @@ import {
 } from "@/components/ui/table";
 import { moduleOfPermission, type AdminAccount, type AdminModule } from "@/core/auth/admin-api";
 import { cn } from "@/lib/utils";
+import { UserAvatar } from "@/components/profile/user-avatar";
 
 const headings = ["Name", "Email", "Phone", "Permissions", "Status", "Action"];
 
@@ -144,7 +144,12 @@ export function AdministrationTable({
               <TableRow key={admin.adminId} className="border-neutral-100 hover:bg-transparent">
                 <TableCell className="py-3.5 pl-5">
                   <div className="flex items-center gap-3">
-                    <AdminAvatar admin={admin} />
+                    <UserAvatar
+                      src={admin.profilePictureUrl}
+                      name={`${admin.firstName} ${admin.lastName}`}
+                      colour={admin.profileColourCode}
+                      size={32}
+                    />
                     <span className="text-sm text-neutral-800">{name}</span>
                   </div>
                 </TableCell>
@@ -215,33 +220,4 @@ function permissionSummary(admin: AdminAccount) {
   const modules = new Set((admin.permissions ?? []).map(moduleOfPermission));
   const labels = [...modules].map((moduleName) => moduleLabels[moduleName]).filter(Boolean);
   return labels.length > 0 ? labels.join(", ") : "None";
-}
-
-function AdminAvatar({ admin }: { admin: AdminAccount }) {
-  const initials = `${admin.firstName.charAt(0)}${admin.lastName.charAt(0)}`.toUpperCase();
-  if (admin.profilePictureUrl) {
-    return (
-      <Image
-        src={admin.profilePictureUrl}
-        alt=""
-        width={32}
-        height={32}
-        unoptimized
-        className="size-8 shrink-0 rounded-full object-cover"
-      />
-    );
-  }
-
-  const colour = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(admin.profileColourCode ?? "")
-    ? admin.profileColourCode
-    : undefined;
-
-  return (
-    <span
-      className="flex size-8 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-[11px] font-medium text-neutral-500"
-      style={colour ? { backgroundColor: colour, color: "#fff" } : undefined}
-    >
-      {initials || "NA"}
-    </span>
-  );
 }

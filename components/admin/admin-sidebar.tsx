@@ -6,10 +6,14 @@ import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { logoutAdmin } from "@/app/admin/(protected)/logout-action";
 import { adminNavigation } from "@/components/admin/admin-navigation";
+import { UserAvatar } from "@/components/profile/user-avatar";
+import { usePrivateAdminProfile } from "@/features/auth/use-admin-profile";
 import { cn } from "@/lib/utils";
 
 export function AdminSidebar() {
   const pathname = usePathname();
+  const profile = usePrivateAdminProfile();
+  const adminName = [profile.data?.firstName, profile.data?.lastName].filter(Boolean).join(" ");
 
   return (
     <aside className="flex h-dvh w-[232px] shrink-0 flex-col bg-brand text-white">
@@ -52,12 +56,12 @@ export function AdminSidebar() {
       </nav>
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/15 px-4 py-4">
         <Link href="/admin/settings" aria-label="Profile" className="rounded-full">
-          <Image
-            src="/admin-profile.png"
-            alt=""
-            width={36}
-            height={36}
-            className="size-9 rounded-full object-cover ring-2 ring-white/40"
+          <UserAvatar
+            src={profile.data?.profilePictureUrl}
+            name={adminName}
+            colour={profile.data?.profileColourCode}
+            size={36}
+            className="ring-2 ring-white/40"
           />
         </Link>
         <form action={logoutAdmin}>

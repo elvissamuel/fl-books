@@ -4,7 +4,7 @@ import { CartButton } from "@/components/cart/cart-button";
 import { MobileNavMenu } from "@/components/navigation/mobile-nav-menu";
 import { CustomerNotificationBell } from "@/components/notifications/customer-notification-bell";
 import { getCustomerSession } from "@/infrastructure/auth/customer-session";
-import { customerNavPhotoUrl } from "@/infrastructure/customers/customer-nav-photo";
+import { customerNavProfile } from "@/infrastructure/customers/customer-nav-profile";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
@@ -22,7 +22,7 @@ export async function StoreHeader({
   sticky?: boolean;
 }) {
   const session = await getCustomerSession();
-  const pictureUrl = session ? await customerNavPhotoUrl(session.accessToken) : "";
+  const customer = session ? await customerNavProfile(session.accessToken) : null;
 
   const header = (
     <header
@@ -50,7 +50,7 @@ export async function StoreHeader({
         <MobileNavMenu active={active ?? undefined} />
         <CartButton className="hidden text-[#1c1f24] md:inline-block" />
         {session ? <CustomerNotificationBell /> : null}
-        {session ? <AccountMenu pictureUrl={pictureUrl} /> : null}
+        {session ? <AccountMenu pictureUrl={customer?.pictureUrl} name={customer?.name} /> : null}
       </div>
     </header>
   );

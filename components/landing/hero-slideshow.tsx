@@ -95,7 +95,15 @@ function isPageScrolledOnServer() {
   return false;
 }
 
-export function HeroSlideshow({ signedIn, pictureUrl = "" }: { signedIn: boolean; pictureUrl?: string }) {
+export function HeroSlideshow({
+  signedIn,
+  pictureUrl = "",
+  customerName = "",
+}: {
+  signedIn: boolean;
+  pictureUrl?: string;
+  customerName?: string;
+}) {
   const [active, setActive] = useState(0);
   const [reduce, setReduce] = useState(false);
   const pageScrolled = useSyncExternalStore(subscribeToScroll, isPageScrolled, isPageScrolledOnServer);
@@ -152,7 +160,7 @@ export function HeroSlideshow({ signedIn, pictureUrl = "" }: { signedIn: boolean
           <CartButton className={cn("hidden md:inline-block", light ? "text-white" : "text-[#1c1f24]")} />
           {signedIn ? <CustomerNotificationBell tone={light ? "light" : "dark"} /> : null}
           {signedIn ? (
-            <AccountMenu pictureUrl={pictureUrl} />
+            <AccountMenu pictureUrl={pictureUrl} name={customerName} />
           ) : (
             <a href="/login" className={brandButton}>
               Sign In

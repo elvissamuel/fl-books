@@ -40,6 +40,9 @@ export type BookStockMovementQuery = {
 export type BookStockCount = CatalogBook & {
   systemBestSeller: boolean;
   bestSellerOverride: boolean | null;
+  totalStock: number;
+  unitsSold: number;
+  availableStock: number;
 };
 
 export type PaginatedBookStock = {

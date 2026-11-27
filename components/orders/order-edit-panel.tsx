@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import Image from "next/image";
 import { ArrowLeft, Calendar, ChevronDown } from "lucide-react";
-import { OrderBookCover } from "@/components/orders/order-book-cover";
+import { BookCover } from "@/components/books/book-cover";
 import { Button } from "@/components/ui/button";
 import {
   fulfilmentStatuses,
@@ -304,18 +303,7 @@ export function OrderEditPanel({
                       const lineTotal = (line.currentCatalogPrice || 0) * (line.quantity || 0);
                       return (
                         <li key={line.id} className="flex items-center gap-3">
-                          {cover ? (
-                            <Image
-                              src={cover}
-                              alt=""
-                              width={48}
-                              height={68}
-                              unoptimized
-                              className="h-[68px] w-12 shrink-0 rounded-[3px] object-cover"
-                            />
-                          ) : (
-                            <OrderBookCover />
-                          )}
+                          <BookCover src={cover ?? null} title={line.title} className="h-[68px] w-12" />
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-semibold text-neutral-950">{line.title}</p>
                             <p className="mt-0.5 text-xs text-neutral-400">

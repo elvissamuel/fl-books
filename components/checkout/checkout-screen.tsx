@@ -21,8 +21,6 @@ import { paymentVerifyKey } from "@/components/checkout/payment-return";
 import { toast } from "@/components/ui/toaster";
 import { AnimatedMessage } from "@/components/feedback/animated-message";
 
-const deliveryWindow = "Delivery between 21 August and 26 August";
-
 type ShippingMethod = "delivery" | "pickup";
 type PaymentMethod = "paystack" | "flutterwave";
 
@@ -393,7 +391,6 @@ export function CheckoutScreen() {
                   </span>
                   <span>
                     <span className="block text-[14px] font-medium text-[#1c1f24]">{label}</span>
-                    <span className="mt-0.5 block text-[12px] text-[#9aa1ab]">{deliveryWindow}</span>
                   </span>
                 </button>
               );

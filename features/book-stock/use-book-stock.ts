@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AddBookStockRequest, BookStockListQuery } from "@/core/books/stock-api";
+import type { StockFilter } from "@/core/books/stock-filter";
 import { unwrapAction } from "@/features/auth/unwrap-action";
 import { bookStockKeys } from "@/features/book-stock/query-keys";
 import {
@@ -9,11 +10,17 @@ import {
   getPrivateBookStockSummary,
   listPrivateBookStock,
 } from "@/infrastructure/books/book-stock-actions";
+import { listFilteredPrivateBookStock } from "@/infrastructure/books/filtered-book-stock-actions";
 
-export function usePrivateBookStock(query: BookStockListQuery) {
+export function usePrivateBookStock(query: BookStockListQuery, stockFilter: StockFilter | null) {
   return useQuery({
-    queryKey: bookStockKeys.list(query),
-    queryFn: async () => unwrapAction(await listPrivateBookStock(query)),
+    queryKey: bookStockKeys.list(query, stockFilter),
+    queryFn: async () => {
+      const result = stockFilter
+        ? await listFilteredPrivateBookStock(query, stockFilter)
+        : await listPrivateBookStock(query);
+      return unwrapAction(result);
+    },
   });
 }
 

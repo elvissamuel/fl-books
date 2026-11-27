@@ -1,25 +1,20 @@
 "use client";
 
 import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
-import { NumberStepper, formatStepperValue } from "@/components/platform-settings/number-stepper";
+import { WeightSurchargePanel } from "@/components/platform-settings/weight-surcharge-panel";
 import { Button } from "@/components/ui/button";
 import type { DistanceBand } from "@/core/distance-bands/private-api";
 import { formatNaira } from "@/core/dashboard/format";
-import type { WeightSurcharge } from "@/core/platform-settings/types";
 
 export function DistancePricingPanel({
   tiers,
   loading,
-  weight,
-  onWeightChange,
   onAdd,
   onEdit,
   onDelete,
 }: {
   tiers: DistanceBand[];
   loading: boolean;
-  weight: WeightSurcharge;
-  onWeightChange: (weight: WeightSurcharge) => void;
   onAdd: () => void;
   onEdit: (tier: DistanceBand) => void;
   onDelete: (tier: DistanceBand) => void;
@@ -79,56 +74,7 @@ export function DistancePricingPanel({
         </div>
       </section>
 
-      <section className="rounded-xl border border-neutral-200 px-4 py-4">
-        <h2 className="text-[15px] font-semibold text-neutral-950">Package Weight Surcharge Rules</h2>
-        <p className="mt-0.5 text-xs text-neutral-400">
-          How book weight interacts with distance to calculate total shipping fee.
-        </p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <label className="block">
-            <span className="mb-1.5 block text-[13px] font-medium text-neutral-900">
-              Base Weight Allowance (kg included free)
-              <span className="text-[#e11d48]">*</span>
-            </span>
-            <input
-              inputMode="decimal"
-              value={String(weight.baseKg)}
-              onChange={(event) => {
-                const next = Number.parseFloat(event.target.value);
-                onWeightChange({
-                  ...weight,
-                  baseKg: Number.isFinite(next) ? Math.max(0, next) : 0,
-                });
-              }}
-              className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-800 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
-            />
-            <span className="mt-1.5 block text-[11px] text-neutral-400">
-              Orders up to this weight incur $0 excess surcharge.
-            </span>
-          </label>
-          <div>
-            <span className="mb-1.5 block text-[13px] font-medium text-neutral-900">
-              Rate Per Additional kg (NGN/kg)
-              <span className="text-[#e11d48]">*</span>
-            </span>
-            <NumberStepper
-              label="Rate Per Additional kg"
-              value={formatStepperValue(weight.ratePerKg)}
-              step={1}
-              onChange={(value) => {
-                const next = Number.parseFloat(value.replace(/,/g, ""));
-                onWeightChange({
-                  ...weight,
-                  ratePerKg: Number.isFinite(next) ? Math.max(0, next) : 0,
-                });
-              }}
-            />
-            <p className="mt-1.5 text-[11px] text-neutral-400">
-              Added per kg beyond base allowance: (Weight – Base) x Rate.
-            </p>
-          </div>
-        </div>
-      </section>
+      <WeightSurchargePanel />
     </div>
   );
 }

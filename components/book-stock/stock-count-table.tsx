@@ -23,8 +23,6 @@ import type { BookStockCount } from "@/core/books/stock-api";
 import { formatNaira } from "@/core/dashboard/format";
 import { cn } from "@/lib/utils";
 
-const valueAwaitingBackend = 0;
-
 const columnTitles = [
   "Product Details",
   "Category",
@@ -35,6 +33,10 @@ const columnTitles = [
   "Weight",
   "Action",
 ];
+
+function formatCopies(value: number) {
+  return value.toLocaleString("en-US");
+}
 
 function SkeletonBar({ className }: { className: string }) {
   return <span className={cn("block animate-pulse rounded-md bg-neutral-200", className)} />;
@@ -130,11 +132,9 @@ function StockCountRow({
       </TableCell>
       <TableCell className="text-sm text-neutral-700">{book.category?.name || "—"}</TableCell>
       <TableCell className="text-sm text-neutral-700 tabular-nums">{formatNaira(book.price)}</TableCell>
-      <TableCell className="text-sm text-neutral-700 tabular-nums">{valueAwaitingBackend}</TableCell>
-      <TableCell className="text-sm text-neutral-700 tabular-nums">{valueAwaitingBackend}</TableCell>
-      <TableCell className="text-sm text-neutral-700 tabular-nums">
-        {book.stockQuantity.toLocaleString("en-US")}
-      </TableCell>
+      <TableCell className="text-sm text-neutral-700 tabular-nums">{formatCopies(book.totalStock)}</TableCell>
+      <TableCell className="text-sm text-neutral-700 tabular-nums">{formatCopies(book.unitsSold)}</TableCell>
+      <TableCell className="text-sm text-neutral-700 tabular-nums">{formatCopies(book.availableStock)}</TableCell>
       <TableCell className="text-sm text-neutral-700">{formatWeightFromGrams(book.weightInGrams)}</TableCell>
       <TableCell className="pr-3">
         <DropdownMenu>

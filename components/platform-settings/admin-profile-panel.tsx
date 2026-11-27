@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import Image from "next/image";
-import type { AdminProfile } from "@/core/platform-settings/types";
+import { UserAvatar } from "@/components/profile/user-avatar";
+import type { AdminProfile } from "@/core/platform-settings/admin-profile";
 import { useUploadPrivateFile } from "@/features/files/use-files";
 import { AnimatedMessage } from "@/components/feedback/animated-message";
 import { SettingToggle } from "@/components/platform-settings/setting-toggle";
@@ -12,12 +12,14 @@ const fieldClass =
 
 export function AdminProfilePanel({
   profile,
+  colour,
   onChange,
   onSave,
   saving = false,
   changed = false,
 }: {
   profile: AdminProfile;
+  colour?: string | null;
   onChange: (profile: AdminProfile) => void;
   onSave: () => void;
   saving?: boolean;
@@ -49,16 +51,21 @@ export function AdminProfilePanel({
     <div>
       <h2 className="text-[15px] font-semibold text-neutral-950">Admin Information</h2>
       <div className="relative mt-4 h-[4.75rem]">
-        <ProfilePhoto src={profile.imageUrl} />
+        <UserAvatar
+          src={profile.imageUrl}
+          name={`${profile.firstName} ${profile.lastName}`}
+          colour={colour}
+          size={64}
+        />
         <button
           type="button"
           disabled={busy}
           onClick={() => fileRef.current?.click()}
-          className="absolute top-4 left-11 z-10 h-6 rounded-full bg-brand px-2.5 text-[10px] font-medium text-white disabled:opacity-60"
+          className="absolute top-4 left-[4.75rem] z-10 h-6 rounded-full bg-brand px-2.5 text-[10px] font-medium text-white disabled:opacity-60"
         >
           {uploadFile.isPending ? "Uploading…" : "Change Picture"}
         </button>
-        <p className="absolute top-11 left-16 text-[10px] whitespace-nowrap text-neutral-400">
+        <p className="absolute top-11 left-[4.75rem] text-[10px] whitespace-nowrap text-neutral-400">
           JPG or PNG 10mb
         </p>
         <input
@@ -136,23 +143,6 @@ export function AdminProfilePanel({
         {saving ? "Saving…" : "Save changes"}
       </button>
     </div>
-  );
-}
-
-function ProfilePhoto({ src }: { src: string }) {
-  const display = src || "/admin-profile.png";
-  if (display.startsWith("http") && !display.includes("res.cloudinary.com")) {
-    return <img src={display} alt="" className="size-16 rounded-full object-cover" />;
-  }
-  return (
-    <Image
-      src={display}
-      alt=""
-      width={64}
-      height={64}
-      unoptimized={display.startsWith("http")}
-      className="size-16 rounded-full object-cover"
-    />
   );
 }
 

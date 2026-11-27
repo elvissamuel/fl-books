@@ -20,22 +20,13 @@ import {
 } from "@/components/ui/table";
 import type { AdminCustomer } from "@/core/customers/admin-api";
 import { cn } from "@/lib/utils";
+import { UserAvatar } from "@/components/profile/user-avatar";
 
 const headings = ["Name", "Email", "Phone", "Gender", "Verified", "Status", "Action"];
 
 function displayName(customer: AdminCustomer) {
   const name = [customer.firstName, customer.lastName].filter(Boolean).join(" ").trim();
   return name || customer.emailAddress;
-}
-
-function initials(customer: AdminCustomer) {
-  const parts = [customer.firstName, customer.lastName].filter((part): part is string => Boolean(part));
-  if (parts.length === 0) return customer.emailAddress.slice(0, 2).toUpperCase();
-  return parts
-    .map((part) => part.slice(0, 1))
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
 }
 
 function genderLabel(customer: AdminCustomer) {
@@ -153,9 +144,7 @@ export function CustomersTable({
             <TableRow key={customer.customerId} className="border-neutral-100 hover:bg-neutral-50/70">
               <TableCell className="py-3.5 pl-5">
                 <div className="flex items-center gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-[11px] font-medium text-neutral-500">
-                    {initials(customer)}
-                  </span>
+                  <UserAvatar src={customer.profilePictureUrl} name={displayName(customer)} size={36} />
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-neutral-900">{displayName(customer)}</p>
                     <p className="text-xs text-neutral-400">{customer.customerNumber}</p>

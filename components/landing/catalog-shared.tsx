@@ -58,12 +58,3 @@ export function StarRating() {
     </div>
   );
 }
-
-export function PriceLine() {
-  return (
-    <p className="flex items-baseline gap-2">
-      <span className="font-serif text-[15px] font-bold text-[#f47832]">N8,500</span>
-      <span className="text-[12px] text-[#b0b6bf] line-through">$17.00 USD</span>
-    </p>
-  );
-}
