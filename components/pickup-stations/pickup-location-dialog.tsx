@@ -3,15 +3,18 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { toast } from "@/components/ui/toaster";
+import { WeightPricingFields } from "@/components/pickup-stations/weight-pricing-fields";
 import type {
   PickupLocation,
   PickupLocationStatus,
   UpdatePickupLocationRequest,
 } from "@/core/pickup-stations/private-api";
+import type { WeightRange } from "@/core/pickup-stations/weight-pricing";
 import {
   useCreatePrivatePickupLocation,
   useUpdatePrivatePickupLocation,
 } from "@/features/pickup-stations/use-pickup-stations";
+import { useWeightPricingForm } from "@/features/pickup-stations/use-weight-pricing-form";
 import { AnimatedMessage } from "@/components/feedback/animated-message";
 
 const controlClass =
@@ -31,7 +34,9 @@ export function PickupLocationDialog({
   const editing = Boolean(location);
   const createLocation = useCreatePrivatePickupLocation();
   const updateLocation = useUpdatePrivatePickupLocation();
-  const pending = createLocation.isPending || updateLocation.isPending;
+  const weightPricing = useWeightPricingForm(location?.id ?? "");
+  const pending = createLocation.isPending || updateLocation.isPending || weightPricing.isSaving;
+  const [savedLocationId, setSavedLocationId] = useState(location?.id ?? "");
   const [formError, setFormError] = useState("");
   const [locationName, setLocationName] = useState(location?.locationName ?? "");
   const [fullAddress, setFullAddress] = useState(location?.fullAddress ?? "");
@@ -66,18 +71,31 @@ export function PickupLocationDialog({
       return;
     }
     setFormError("");
+    const pricingCheck = weightPricing.checkEdits();
+    if (!pricingCheck.ok) return;
+
     const options = {
-      onSuccess: (saved: { message?: string }) => {
-        toast.success(saved.message || (editing ? "Pickup location updated." : "Pickup location added."));
-        onSaved();
+      onSuccess: (saved: { data: PickupLocation; message?: string }) => {
+        setSavedLocationId(saved.data.id);
+        saveWeightPricing(saved.data.id, pricingCheck.ranges, saved.message);
       },
       onError: (error: Error) => toast.error(error.message),
     };
-    if (editing && location) {
-      updateLocation.mutate({ locationId: location.id, request }, options);
+    if (savedLocationId) {
+      updateLocation.mutate({ locationId: savedLocationId, request }, options);
       return;
     }
     createLocation.mutate(request, options);
+  }
+
+  function saveWeightPricing(locationId: string, ranges: WeightRange[], locationMessage?: string) {
+    weightPricing.save(locationId, ranges, {
+      onSuccess: () => {
+        toast.success(locationMessage || (editing ? "Pickup location updated." : "Pickup location added."));
+        onSaved();
+      },
+      onError: (error) => toast.error(`Location saved, but weight pricing was not. ${error.message}`),
+    });
   }
 
   function buildRequest(): UpdatePickupLocationRequest | string {
@@ -178,6 +196,14 @@ export function PickupLocationDialog({
               </select>
             </Field>
           </div>
+          <WeightPricingFields
+            ranges={weightPricing.ranges}
+            loading={weightPricing.isLoading}
+            errorMessage={weightPricing.errorMessage}
+            onAdd={weightPricing.addRange}
+            onChange={weightPricing.changeRange}
+            onRemove={weightPricing.removeRange}
+          />
           <button
             type="submit"
             disabled={pending}

@@ -14,6 +14,8 @@ export const pickupStationKeys = {
   privateFilter: (query: PickupLocationFilterQuery) =>
     [...pickupStationKeys.all, "filter", query] as const,
   detail: (locationId: string) => [...pickupStationKeys.all, "detail", locationId] as const,
+  weightPricing: (locationId: string) =>
+    [...pickupStationKeys.all, "weight-pricing", locationId] as const,
   statistics: () => [...pickupStationKeys.all, "statistics"] as const,
   outletList: (query: DeliveryOutletListQuery) =>
     [...pickupStationKeys.all, "outlet-list", query] as const,

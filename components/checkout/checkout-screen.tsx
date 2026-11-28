@@ -18,6 +18,7 @@ import { checkoutPrivateOrder } from "@/infrastructure/orders/private-orders-act
 import { listPrivateDeliveryOutlets } from "@/infrastructure/pickup-stations/delivery-outlets-actions";
 import { listPrivatePickupLocations } from "@/infrastructure/pickup-stations/pickup-locations-actions";
 import { paymentVerifyKey } from "@/components/checkout/payment-return";
+import { RecipientField } from "@/components/checkout/recipient-field";
 import { toast } from "@/components/ui/toaster";
 import { AnimatedMessage } from "@/components/feedback/animated-message";
 
@@ -87,6 +88,7 @@ export function CheckoutScreen() {
   const [selectedOutlet, setSelectedOutlet] = useState<PrivateDeliveryOutlet | null>(null);
   const [sameAsMe, setSameAsMe] = useState(false);
   const [profile, setProfile] = useState<PublicCustomer | null>(null);
+  const [profileMessage, setProfileMessage] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("paystack");
@@ -133,11 +135,12 @@ export function CheckoutScreen() {
     if (!sameAsMe || profile) return;
     let cancelled = false;
     browserApi<PublicCustomer>("/api/v1/customer/private/profile").then((result) => {
-      if (cancelled || !result.ok) return;
-      setProfile(result.data);
-      const fullName = [result.data.firstName, result.data.lastName].filter(Boolean).join(" ");
-      if (fullName) setName(fullName);
-      if (result.data.phoneNumber) setPhone(result.data.phoneNumber);
+      if (cancelled) return;
+      if (result.ok) {
+        setProfile(result.data);
+        return;
+      }
+      setProfileMessage(result.sessionExpired ? "Sign in to use your details." : result.message);
     });
     return () => {
       cancelled = true;
@@ -335,12 +338,17 @@ export function CheckoutScreen() {
   }
 
   function toggleSameAsMe() {
-    const next = !sameAsMe;
-    setSameAsMe(next);
-    if (!next || !profile) return;
-    const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(" ");
-    if (fullName) setName(fullName);
-    if (profile.phoneNumber) setPhone(profile.phoneNumber);
+    setSameAsMe((current) => !current);
+    setProfileMessage("");
+  }
+
+  const ownName = [profile?.firstName, profile?.lastName].filter(Boolean).join(" ");
+  const ownPhone = profile?.phoneNumber ?? "";
+
+  function ownDetailPlaceholder() {
+    if (profile) return "Not on your profile";
+    if (profileMessage) return "Unavailable";
+    return "Loading your details…";
   }
 
   if (!ready) {
@@ -544,35 +552,26 @@ export function CheckoutScreen() {
               Same As Me
             </label>
           </div>
-          {sameAsMe ? null : (
           <div className="mt-3 space-y-3 rounded-[10px] border border-[#ebebeb] bg-white px-4 py-4">
-            <label className="block">
-              <span className="text-[13px] text-[#1c1f24]">Name</span>
-              <span className="mt-1.5 flex h-11 items-center gap-2 rounded-[5px] border border-[#ebebeb] px-3 text-[#b0b6bf]">
-                <User className="size-4" strokeWidth={1.75} />
-                <input
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  placeholder="Type here"
-                  className="h-full w-full bg-transparent text-[14px] text-[#1c1f24] outline-none placeholder:text-[#b0b6bf]"
-                />
-              </span>
-            </label>
-            <label className="block">
-              <span className="text-[13px] text-[#1c1f24]">Phone Number</span>
-              <span className="mt-1.5 flex h-11 items-center gap-2 rounded-[5px] border border-[#ebebeb] px-3 text-[#b0b6bf]">
-                <Phone className="size-4" strokeWidth={1.75} />
-                <input
-                  value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
-                  placeholder="+234"
-                  inputMode="tel"
-                  className="h-full w-full bg-transparent text-[14px] text-[#1c1f24] outline-none placeholder:text-[#b0b6bf]"
-                />
-              </span>
-            </label>
+            <RecipientField
+              label="Name"
+              icon={User}
+              value={sameAsMe ? ownName : name}
+              placeholder={sameAsMe ? ownDetailPlaceholder() : "Type here"}
+              readOnly={sameAsMe}
+              onChange={setName}
+            />
+            <RecipientField
+              label="Phone Number"
+              icon={Phone}
+              value={sameAsMe ? ownPhone : phone}
+              placeholder={sameAsMe ? ownDetailPlaceholder() : "+234"}
+              inputMode="tel"
+              readOnly={sameAsMe}
+              onChange={setPhone}
+            />
           </div>
-          )}
+          <AnimatedMessage message={profileMessage} className="mt-2 text-[12px] text-danger" />
         </section>
 
         <section>
